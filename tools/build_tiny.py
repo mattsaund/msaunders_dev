@@ -17,7 +17,7 @@ instead of a terminal. This script turns that clone into what the page loads:
                      takes over
   app/manifest.json  the content hash of each of those, which the page reads
                      to fetch each under a URL that changes when the file does
-  app/LICENSE, app/THIRD-PARTY-NOTICES.txt, app/SYNTAX-ACKNOWLEDGMENTS.md
+  app/LICENSE, app/THIRD-PARTY-NOTICES.md, app/SYNTAX-ACKNOWLEDGMENTS.md
                      what tiny.wasm carries and under what terms: tiny's own
                      license, its third-party notices (with a note on what the
                      browser build leaves out of them), and the syntax
@@ -243,7 +243,7 @@ def licenses():
 
     The wasm is tiny plus every crate compiled into it, so it carries their
     notices the way tiny's own release downloads do: tiny's LICENSE and
-    THIRD-PARTY-NOTICES.txt, both from `main`. The notices are tiny's, written
+    THIRD-PARTY-NOTICES.md, both from `main`. The notices are tiny's, written
     for its terminal builds, and the browser build carries a subset (no Lua,
     no terminal or Windows crates), so a note at the top names what of it is
     not in this one. A crate in the browser build that the notices do not list
@@ -252,16 +252,17 @@ def licenses():
     returns the two files' contents for write_licenses() to put in the stage.
     """
     license = run(["git", "show", "main:LICENSE"], cwd=CLONE)
-    notices = run(["git", "show", "main:THIRD-PARTY-NOTICES.txt"], cwd=CLONE).decode("utf-8")
-    if "---- crates " not in notices:
-        sys.exit("tiny's THIRD-PARTY-NOTICES.txt has no '---- crates' section to check the build against")
+    notices = run(["git", "show", "main:THIRD-PARTY-NOTICES.md"], cwd=CLONE).decode("utf-8")
+    notices = notices.replace("\r\n", "\n")
+    if "\n## Crates\n" not in notices:
+        sys.exit("tiny's THIRD-PARTY-NOTICES.md has no '## Crates' part to check the build against")
     commit = run(["git", "rev-parse", "--short", "main"], cwd=CLONE).decode().strip()
 
-    # Every crate the notices list, a line each: "name 1.2.3", or
-    # "name 1.2.3, 2.0.0" for one used at two versions.
+    # Every crate the notices list, a heading each: "### name 1.2.3", or
+    # "### name 1.2.3, 2.0.0" for one used at two versions.
     listed = set()
-    crates = notices.split("---- crates ", 1)[1].split("\n---- ", 1)[0]
-    for m in re.finditer(r"^([A-Za-z0-9_-]+) (\d\S*(?:, \d\S*)*)$", crates, re.M):
+    crates = notices.split("\n## Crates\n", 1)[1].split("\n## ", 1)[0]
+    for m in re.finditer(r"^### ([A-Za-z0-9_-]+) (\d\S*(?:, \d\S*)*)$", crates, re.M):
         for version in m.group(2).split(", "):
             listed.add((m.group(1), version))
 
@@ -293,20 +294,23 @@ def licenses():
     text = textwrap.fill(note, **wrap)
     if left_out:
         # A crate's name and version are joined by a no-break space while the
-        # list wraps, so a line never ends between the two.
+        # list wraps, so a line never ends between the two. A paragraph of its
+        # own, not indented: indented, Markdown would make it a block of code.
         names = ", ".join("{}\u00a0{}".format(*c) for c in left_out) + "."
-        text += ("\n\nNot in the browser build:\n" + textwrap.fill(
-            names, initial_indent="    ", subsequent_indent="    ", **wrap).replace("\u00a0", " "))
+        text += "\n\n" + textwrap.fill(
+            "Not in the browser build: " + names, **wrap).replace("\u00a0", " ")
     print("  licenses       {} crates in the wasm, all listed; {} listed ones not in it".format(
         len(inside), len(left_out)))
-    return license, text + "\n\n" + "=" * 76 + "\n\n" + notices
+    # A rule between the note and tiny's file. A line of = under the note
+    # would make the note a heading.
+    return license, text + "\n\n---\n\n" + notices
 
 
 def write_licenses(stage, files):
     license, notices = files
     with open(os.path.join(stage, "LICENSE"), "wb") as fh:
         fh.write(license)
-    with open(os.path.join(stage, "THIRD-PARTY-NOTICES.txt"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(stage, "THIRD-PARTY-NOTICES.md"), "w", encoding="utf-8") as fh:
         fh.write(notices)
 
 
@@ -434,6 +438,10 @@ def install(stage):
     # Every frame was in one start.json before they were split by height.
     if os.path.isdir(os.path.join(OUT, "start")) and os.path.exists(os.path.join(OUT, "start.json")):
         os.remove(os.path.join(OUT, "start.json"))
+    # The notices were a .txt before tiny wrote them as Markdown.
+    if os.path.exists(os.path.join(OUT, "THIRD-PARTY-NOTICES.md")) \
+            and os.path.exists(os.path.join(OUT, "THIRD-PARTY-NOTICES.txt")):
+        os.remove(os.path.join(OUT, "THIRD-PARTY-NOTICES.txt"))
 
 
 def manifest():

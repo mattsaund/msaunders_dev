@@ -43,7 +43,7 @@ fonts/                         Paper Mono (paper.design), SIL Open Font
                                License 1.1, in fonts/OFL.txt
 pages/projects/godash/         the GoDash site, all rights reserved, in its LICENSE
 pages/projects/tiny/app/       tiny.wasm: tiny itself, MIT, in LICENSE; every
-                               crate built into it, in THIRD-PARTY-NOTICES.txt;
+                               crate built into it, in THIRD-PARTY-NOTICES.md;
                                its syntax definitions, in SYNTAX-ACKNOWLEDGMENTS.md
 pages/projects/tiny/app/wasi/  browser_wasi_shim, MIT or Apache 2.0
 pages/projects/cosmos/         a copy of cosmos.js, MIT, same author; its own

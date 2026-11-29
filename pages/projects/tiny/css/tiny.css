@@ -221,6 +221,10 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
 }
+/* A row with no command yet, the AUR package until it is published: the box
+   keeps its place in the column, and the words in it are gray, so they do not
+   read as a command to copy. */
+.cmd__text--soon { color: var(--fg-2); }
 /* White until it is used, then the accent fill. The accent as text would be
    under 4.5:1 at this size; as a fill behind white it is the same pairing the
    download button already uses. */
