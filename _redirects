@@ -26,6 +26,9 @@
 /tiny            /tiny/                           301
 /tiny/*          /pages/projects/tiny/:splat      200
 
+/smallm          /smallm/                         301
+/smallm/*        /pages/projects/smallm/:splat    200
+
 /cosmos          /cosmos/                         301
 /cosmos/*        /pages/projects/cosmos/:splat    200
 

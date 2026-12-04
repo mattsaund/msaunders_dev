@@ -6,10 +6,10 @@
                                          # which is how to open it on a phone
 
 python -m http.server is not enough any more. The pages live under pages/ but
-are published at short URLs (/tiny/, /crucible/, /cosmos/, /godash/, /misc/),
-and what maps one to the other is _redirects, which Pages reads and a plain file
-server does not. Previewing without it would 404 on exactly the pages being
-worked on.
+are published at short URLs (/tiny/, /crucible/, /smallm/, /cosmos/, /godash/,
+/misc/), and what maps one to the other is _redirects, which Pages reads and a
+plain file server does not. Previewing without it would 404 on exactly the
+pages being worked on.
 
 The rules are read from _redirects itself, on every request, rather than
 restated here, so this and production cannot drift apart and an edit to the

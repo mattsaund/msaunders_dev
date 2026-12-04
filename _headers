@@ -32,6 +32,15 @@
 /tiny/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# The SmaLLM page's own CSS and JS: outside the reach of the /css/* and /js/*
+# rules like Crucible's and tiny's, stamped by the same builder, so they
+# revalidate the same way.
+/smallm/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/smallm/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # tiny running in the page: the script, the vendored WASI shim, the wasm, the
 # project it opens and its opening frames. The script's URL is stamped; the rest
 # are fetched under the hashes in manifest.json. All of it revalidates.

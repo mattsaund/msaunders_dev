@@ -178,6 +178,8 @@ body {
    block with black on it. Black, not white: white on this orange is 2.9:1 and
    fails at any size, while black is 7.3:1. Three solid blocks side by side
    shouted; one outline each keeps the orange without the weight. */
+/* Four in a row are 740px. Narrower than that, two and two (see the 820px
+   step) rather than three and one. */
 .dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .dl__btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -413,6 +415,11 @@ body {
   .tour__tab:nth-child(n+5) { order: 2; }
 }
 
+/* Two of the 176px buttons fit in 400 and three do not. */
+@media (max-width: 820px) {
+  .dl { max-width: 400px; }
+}
+
 @media (max-width: 860px) {
   .hero__unit { gap: 20px; }
   .hero__title { font-size: 64px; line-height: 64px; }
@@ -432,10 +439,10 @@ body {
   .hero { gap: 32px; padding: 48px 20px 40px; }
   .hero__head { gap: 16px; }
   .hero__line { font-size: 16px; line-height: 24px; }
-  /* Two to a row and then the third, rather than three squeezed past the
-     width of their labels. */
+  /* Two to a row, sharing it. 130px holds the widest label, WINDOWS (122),
+     and two of them fit a phone 320 wide. */
   .dl { gap: 10px; }
-  .dl__btn { min-width: 0; flex: 1 1 140px; padding: 13px 14px; font-size: 13px; }
+  .dl__btn { min-width: 0; flex: 1 1 130px; padding: 13px 14px; font-size: 13px; }
   .tour { padding-left: 20px; padding-right: 20px; padding-bottom: 80px; }
   .tour__tabs { gap: 0 20px; margin-bottom: 16px; }
   .tour__tab { font-size: 15px; gap: 6px; padding: 10px 0 8px; }

@@ -54,6 +54,8 @@ ASSETS = ("css/site.css", "js/site.js", "js/cosmos.js", "js/install.js",
           "pages/projects/crucible/js/flame.js",
           "pages/projects/tiny/css/tiny.css",
           "pages/projects/tiny/app/term.js",
+          "pages/projects/smallm/css/smallm.css",
+          "pages/projects/smallm/js/rain.js",
           "files/images/favicon.svg", "files/images/favicon.png",
           "files/docs/matthew-saunders-resume.pdf")
 
