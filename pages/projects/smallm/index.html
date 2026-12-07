@@ -87,17 +87,17 @@
 
       <p class="cmd__note" id="cmd-note" role="status" aria-live="polite"></p>
       <!-- Laid over the status line's row rather than given one, so nothing
-           moves for it; see .cmd__sizes. From SmaLLM's README, for 0.7.0:
+           moves for it; see .cmd__sizes. From SmaLLM's README, for 0.7.3:
            the release binaries, the smallest of each system to the largest,
            GPU builds included. -->
-      <p class="cmd__sizes">Binary size: macOS 1.96 to 2.39 MB, Linux 1.51 to 2.55 MB, Windows 2.24 to 2.75 MB</p>
+      <p class="cmd__sizes">Binary size: macOS 2.08 to 2.52 MB, Linux 1.54 to 2.69 MB, Windows 2.37 to 2.90 MB</p>
     </div>
   </div>
 </main>
 
 <!-- SmaLLM against llama.cpp and Ollama: size and memory, then speed in a
      column for each kind of hardware. Every figure is from SmaLLM's README
-     for 0.7.0, which says how each was measured. The fine print carries the
+     for 0.7.3, which says how each was measured. The fine print carries the
      conditions, and says so where SmaLLM is behind. SmaLLM's row is the red
      one in every cell, and each gain is against the closer of the other
      two. The bars only picture the numbers beside them, so they are hidden
@@ -111,13 +111,13 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">Size</h4>
-        <p class="note__gain">11.5x smaller</p>
+        <p class="note__gain">11.3x smaller</p>
       </div>
       <p class="note__what">The whole program: chat, server and downloader, in one file.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 2.13%">
+        <div class="note__row is-win" style="--w: 2.17%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">2.34 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">2.39 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 24.55%">
           <dt>llama.cpp</dt>
