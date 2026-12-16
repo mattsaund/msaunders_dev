@@ -730,8 +730,8 @@ function drawShape(ctx, kind, x, axis, w) {
    address bar, developer tools, and anything with the Command key. Some a
    page cannot intercept at all and the rest it should not. Reload is F5 and
    Ctrl+Shift+R only: Ctrl+R is tiny's, and records a macro. Ctrl+Q is here
-   because quit means nothing in a page. tiny's own Ctrl+L, Ctrl+T and Ctrl+W
-   have buttons under the screen instead. */
+   because quit means nothing in a page. tiny's own Ctrl+T and Ctrl+W have
+   buttons under the screen instead. */
 function reserved(e) {
   if (e.metaKey) return true;
   if (/^F(5|11|12)$/.test(e.key)) return true;

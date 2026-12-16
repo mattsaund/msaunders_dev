@@ -8,7 +8,7 @@
 <meta name="darkreader-lock">
 <title>tiny</title>
 <link rel="canonical" href="https://msaunders.dev/tiny/">
-<meta name="description" content="An extremely lightweight terminal-based IDE, text editor, and file browser with a project map and plugin support.">
+<meta name="description" content="An extremely lightweight terminal-based IDE, text editor, and file browser with git, a terminal and plugin support.">
 <link rel="icon" href="/files/images/favicon.svg?v=fabe8c0c" type="image/svg+xml">
 <link rel="icon" href="/files/images/favicon.png?v=0f31fbf3" sizes="any">
 <!-- Same self-hosted face as the rest of the site, so a visitor arriving from
@@ -140,8 +140,8 @@
 
       <p class="cmd__note" id="cmd-note" role="status" aria-live="polite"></p>
       <!-- Laid over the status line's row rather than given one, so nothing
-           moves for it; see .cmd__sizes. From tiny's README, for 0.8.1. -->
-      <p class="cmd__sizes">Installed size: macOS 7.30 to 7.94 MB, Linux 7.93 to 8.64 MB, Windows 7.55 to 8.20 MB</p>
+           moves for it; see .cmd__sizes. From tiny's README, for 0.9.0. -->
+      <p class="cmd__sizes">Installed size: macOS 5.07 to 5.64 MB, Linux 5.65 to 6.30 MB, Windows 5.24 to 5.90 MB</p>
     </div>
   </div>
 </main>
@@ -162,14 +162,13 @@
         <noscript><p class="term__status">tiny needs JavaScript to run here.</p></noscript>
       </div>
     </div>
-    <!-- As buttons, what a browser keeps for itself: tiny's windows, which it
-         switches with Ctrl+G and Ctrl+L (the address bar's), and its Ctrl+T
-         and Ctrl+W, which are the browser's tabs. -->
+    <!-- As buttons: tiny's two windows (Source Control is its Ctrl+G, which
+         works here too), and its Ctrl+T and Ctrl+W, which a browser keeps
+         for its tabs. -->
     <div class="term__buttons">
       <div class="term__windows" role="group" aria-label="tiny's windows">
         <button class="term__win" type="button" data-window="0" aria-pressed="true">Editor</button>
         <button class="term__win" type="button" data-window="1" aria-pressed="false">Source Control</button>
-        <button class="term__win" type="button" data-window="2" aria-pressed="false">Map</button>
       </div>
       <div class="term__keys" role="group" aria-label="tiny's keys that the browser keeps">
         <button class="term__key" type="button" data-key="t" title="Hide or show the file browser"><kbd>Ctrl+T</kbd> Browser</button>
@@ -179,7 +178,7 @@
   </div>
 </section>
 
-<script type="module" src="/tiny/app/term.js?v=cfd8bd5c"></script>
+<script type="module" src="/tiny/app/term.js?v=3955e707"></script>
 <script src="/js/install.js?v=c18a5198" defer></script>
 </body>
 </html>

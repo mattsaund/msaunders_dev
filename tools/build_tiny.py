@@ -7,9 +7,8 @@ instead of a terminal. This script turns that clone into what the page loads:
 
   app/tiny.wasm      the program, built for wasm32-wasip1 and shrunk
   app/project.json   the project it opens: tiny's own source, exactly as it
-                     stands on `main`, plus the answers tiny asks git for
-                     (Source Control's, and what the map leaves out),
-                     recorded from a real checkout of it
+                     stands on `main`, plus the answers Source Control asks
+                     git for, recorded from a real checkout of it
   app/start/<rows>.json
                      the first frame tiny draws, at every size the page can
                      give it, one file for each height: the page shows it
@@ -189,8 +188,6 @@ def project(stage):
             "branches": ["for-each-ref",
                          "--format=%(HEAD)%00%(refname)%00%(upstream:short)%00%(upstream:track,nobracket)",
                          "refs/heads", "refs/remotes"],
-            # What the map leaves out.
-            "ignored": ["ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"],
         }
         answers = {name: run(["git"] + args, cwd=co, env=env).decode("utf-8") for name, args in asked.items()}
 
@@ -210,10 +207,11 @@ def project(stage):
 
 
 def wasm(stage):
-    # The program keeps the paths of its sources, for Rust's panic messages and
-    # the C parsers' asserts. Both are mapped onto ~, so the copy the site
-    # ships does not carry this machine's home folder, and with it the user
-    # name.
+    # The program keeps the paths of its sources, for Rust's panic messages,
+    # and any C in it would keep them for its asserts (there has been none
+    # since tiny 0.9.0 let tree-sitter go, but the flag costs nothing). Both
+    # are mapped onto ~, so the copy the site ships does not carry this
+    # machine's home folder, and with it the user name.
     home = os.path.expanduser("~")
     c_flags = "CFLAGS_" + TARGET.replace("-", "_")
     env = dict(os.environ)
