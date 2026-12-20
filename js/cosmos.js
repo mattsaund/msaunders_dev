@@ -995,8 +995,8 @@
     /* The body's height, not scrollHeight. Two things inflate scrollHeight and
        either one drops the horizon below the line it carries: this layer is
        absolute and as tall as the page, so it holds scrollHeight at whatever
-       was measured last, and a glyph bigger than its line box (the copyleft
-       mark) spills a few scrollable pixels under the copyright. */
+       was measured last, and a glyph bigger than its line box spills a few
+       scrollable pixels under the footer's line. */
     var docH = Math.round(document.body.getBoundingClientRect().height);
     host.style.height = docH + 'px';
     pageH = docH;

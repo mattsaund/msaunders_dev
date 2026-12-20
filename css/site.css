@@ -510,28 +510,19 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 /* The foot of the page is a scene: last panel, a wide gap, then the horizon
    globe rising into it. This top padding reserves the gap, and steps with the
    window's width because the globe's glyphs do. No panel here, or the box
-   would sit over the globe and cut the copyright out of its row. */
+   would sit over the globe and cut the license line out of its row. */
 .foot { padding: 360px 0 0; }
-/* The copyright sits in the foot of the globe. cosmos.js sizes this line to the
+/* The license line sits in the foot of the globe. cosmos.js sizes this line to the
    globe's grid, three glyph rows to a line, and blanks the glyphs behind the
    box the line measures out to.
 
-   Clipped, because the mark below hangs a couple of pixels under the line,
-   past the end of the page, and on a page shorter than the window that was a
-   scrollbar with nothing to scroll. The clip cuts nothing that is drawn. */
+   Clipped, because a font is a little taller than a line set this tight, and
+   what hangs past the end of the page can be a scrollbar with nothing to
+   scroll. */
 .foot__note {
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); color: #4b545e; letter-spacing: 0;
   text-align: center; margin: 0;
   overflow: clip;
-}
-/* Half again the size of the line it sits in, because at the copyright's size
-   the ring closes into a dot, and mirrored to read as copyleft. The line-height
-   is a length, so the bigger glyph inherits it and the row does not grow. */
-.foot__mark {
-  display: inline-block;
-  font-size: 1.5em;
-  vertical-align: -0.12em;
-  transform: scaleX(-1);
 }
 
 /* The site's source on GitHub. Brackets like every other link on the site, and
@@ -539,6 +530,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
    line rather than half of it. */
 .foot__code {
   color: var(--accent); text-decoration: none; margin-left: 10px;
+  white-space: nowrap;
   transition: color .15s;
 }
 .foot__code::before { content: "<"; content: "<" / ""; }
@@ -753,6 +745,9 @@ main { flex: 1 0 auto; }
      The drifting bodies stay. */
   .cosmos__horizon { display: none; }
   .foot { padding: 72px 0 0; }
+  /* On a phone the link drops to a line of its own, and a margin there would
+     push it off center. The space before it is gap enough when it does not. */
+  .foot__code { margin-left: 0; }
 
   /* ---- compaction ---- */
   .tl__item { padding: 0 0 24px; }
