@@ -97,11 +97,27 @@ COSMOS_BAR = """<header class="site-bar">
 #stops dark reader from recoloring it
 COSMOS_LOCK = '<meta name="darkreader-lock">\n'
 
+#link previews, uses the title and description the tool already has
+COSMOS_PREVIEW = """<!-- link previews, tools/build_pages.py adds them -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="msaunders.dev">
+<meta property="og:url" content="https://msaunders.dev/cosmos/">
+<meta property="og:title" content="{}">
+<meta property="og:description" content="{}">
+<meta property="og:image" content="https://msaunders.dev/files/images/og/cosmos.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The cosmos.js page">
+<meta name="twitter:card" content="summary_large_image">
+"""
+
 #finds the tool's own bar and anything this already added so nothing gets added twice
 UPSTREAM_BAR = re.compile(r'<header class="bar">.*?</header>\s*', re.S)
 OWN_BAR = re.compile(r'<header class="site-bar">.*?</header>\s*', re.S)
 OWN_CSS = re.compile(r'<style>\s*/\* my top bar.*?</style>\s*', re.S)
 OWN_LOCK = re.compile(re.escape(COSMOS_LOCK))
+OWN_PREVIEW = re.compile(r'<!-- link previews, tools.*?<meta name="twitter:card"[^>]*>\n', re.S)
 
 
 #puts the bar on the cosmos page
@@ -120,8 +136,11 @@ def cosmos_bar():
     html = OWN_BAR.sub("", html, count=1)
     html = OWN_CSS.sub("", html, count=1)
     html = OWN_LOCK.sub("", html, count=1)
+    html = OWN_PREVIEW.sub("", html, count=1)
 
-    if "<body>\n" not in html or "</head>" not in html or "<head>\n" not in html:
+    title = re.search(r"<title>(.*?)</title>", html)
+    desc = re.search(r'<meta name="description" content="(.*?)">', html)
+    if "<body>\n" not in html or "</head>" not in html or "<head>\n" not in html or not title or not desc:
         print("  pages/projects/cosmos/index.html       SHAPE CHANGED, bar NOT added")
         return
     #right after the charset so dark reader sees it early
@@ -130,7 +149,8 @@ def cosmos_bar():
         html = html.replace(charset, charset + COSMOS_LOCK, 1)
     else:
         html = html.replace("<head>\n", "<head>\n" + COSMOS_LOCK, 1)
-    html = html.replace("</head>", COSMOS_BAR_CSS + "</head>", 1)
+    preview = COSMOS_PREVIEW.format(title.group(1), desc.group(1))
+    html = html.replace("</head>", preview + COSMOS_BAR_CSS + "</head>", 1)
     html = html.replace("<body>\n", "<body>\n\n" + COSMOS_BAR, 1)
 
     if html == before:

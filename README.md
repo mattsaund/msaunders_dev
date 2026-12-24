@@ -21,6 +21,7 @@ js/install.js                  copy buttons on the project install lines
 fonts/                         Paper Mono, self hosted
 
 files/images/                  favicon.svg, favicon.png, og.png
+files/images/og/               link preview pictures of the project pages
 files/docs/                    resume and certificates
 
 _headers                       cache and security headers, by request pat
