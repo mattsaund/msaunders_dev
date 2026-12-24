@@ -1,15 +1,8 @@
-/* msaunders.dev : page behavior.
-
-   Three small jobs, all presentation: the typed name in the hero, folding the
-   detail lists on a phone, and a lightbox for anything marked [data-zoom].
-   None of it is needed to read the page. */
+//types my name, folds the lists on phones, opens images full size
 (function () {
   'use strict';
 
-  /* --- typed name ----------------------------------------- */
-  /* Opens on the domain, holds, backspaces it, then types the name. The
-     finished name is what sits in the markup and what a screen reader gets
-     through aria-label, so if this never runs the name is simply there. */
+  //types msaunders.dev, backspaces it, then types my name
   var name = document.getElementById('typed');
   if (name) {
     var full = name.textContent;
@@ -28,9 +21,7 @@
       var out = document.createElement('span');
       out.setAttribute('aria-hidden', 'true');
 
-      /* The dot takes the accent, so the intro is painted as markup. INTRO is
-         a literal with no markup characters in it, so composing it this way is
-         safe. */
+      //makes the dot blue
       var showIntro = function (n) {
         if (n > DOT) {
           out.innerHTML = INTRO.slice(0, DOT)
@@ -48,7 +39,7 @@
       var type = function (n) {
         out.textContent = full.slice(0, n);
         if (n < full.length) {
-          /* Jitter, so it reads as typing rather than a ticker. */
+          //random delay so it looks like real typing
           setTimeout(function () { type(n + 1); }, 45 + Math.random() * 55);
         }
       };
@@ -63,14 +54,7 @@
     }
   }
 
-  /* --- detail lists --------------------------------------- */
-  /* The lists ship open, so the page reads whole without this script. On a
-     phone they are most of its height, so they start folded and the summary
-     becomes the tap target.
-
-     The query matches the phone layout in css/site.css, so change the two
-     together. Read on load and then only when it flips, never on every resize,
-     or a list the reader opened would close under them. */
+  //lists start open and fold on phones. same query is in site.css, change both
   var PHONE = '(max-width: 860px), (pointer: coarse) and (max-width: 900px)';
   var drops = document.querySelectorAll('.drop');
   if (drops.length && window.matchMedia) {
@@ -80,10 +64,10 @@
     };
     fold();
     if (phone.addEventListener) phone.addEventListener('change', fold);
-    else if (phone.addListener) phone.addListener(fold);   /* older Safari */
+    else if (phone.addListener) phone.addListener(fold); /*older safari*/
   }
 
-  /* --- lightbox ------------------------------------------- */
+  //click an image to open it full size
   var zoomables = document.querySelectorAll('[data-zoom]');
   if (!zoomables.length) return;
 
@@ -109,8 +93,7 @@
     if (!img) return;
     lbImg.src = img.currentSrc || img.src;
     lbImg.alt = img.alt || '';
-    /* No figcaption means no caption: alt text is for assistive tech, not
-       a visible fallback subtitle. */
+    //only shows a caption if there is one
     lbCap.textContent = cap ? cap.textContent : '';
     lb.hidden = false;
     document.body.style.overflow = 'hidden';

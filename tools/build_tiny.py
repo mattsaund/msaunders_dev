@@ -1,44 +1,19 @@
 #!/usr/bin/env python3
-"""Build the browser version of tiny into pages/projects/tiny/app/.
+"""builds the browser version of tiny into pages/projects/tiny/app/
 
-pages/projects/tiny/web/ is a clone of github.com/mattsaund/tiny. Its `main`
-branch is tiny as published; its `web` branch adds what lets tiny run in a page
-instead of a terminal. This script turns that clone into what the page loads:
+python3 tools/build_tiny.py              everything
+python3 tools/build_tiny.py --project    just project.json
+python3 tools/build_tiny.py --wasm       tiny.wasm, the licenses and the first frames
+python3 tools/build_tiny.py --start      just the first frames, using the tiny.wasm already in app/
 
-  app/tiny.wasm      the program, built for wasm32-wasip1 and shrunk
-  app/project.json   the project it opens: tiny's own source, exactly as it
-                     stands on `main`, plus the answers Source Control asks
-                     git for, recorded from a real checkout of it
-  app/start/<rows>.json
-                     the first frame tiny draws, at every size the page can
-                     give it, one file for each height: the page shows it
-                     dimmed behind the start button until the program itself
-                     takes over
-  app/manifest.json  the content hash of each of those, which the page reads
-                     to fetch each under a URL that changes when the file does
-  app/LICENSE, app/THIRD-PARTY-NOTICES.md, app/SYNTAX-ACKNOWLEDGMENTS.md
-                     what tiny.wasm carries and under what terms: tiny's own
-                     license, its third-party notices (with a note on what the
-                     browser build leaves out of them), and the syntax
-                     definitions' acknowledgments, which only the program
-                     itself can list
+pages/projects/tiny/web/ is a clone of tiny. main is the real one, web has the browser changes
 
-Nothing here touches the real tiny repository. The demo's files come out of
-the clone's `main` branch, and its git answers from a throwaway clone of that.
+tiny.wasm         the program
+project.json      the code it opens and the saved git answers
+start/            first frame at every size, one file per height
+manifest.json     hashes so the page gets the new ones
 
-    python3 tools/build_tiny.py              everything
-    python3 tools/build_tiny.py --project    project.json only
-    python3 tools/build_tiny.py --wasm       tiny.wasm and all that is made from
-                                             it: the licenses, the opening frames
-                                             and the syntax acknowledgments
-    python3 tools/build_tiny.py --start      the opening frames and the
-                                             acknowledgments, from the tiny.wasm
-                                             and project.json already in app/
-
-Every run writes manifest.json again. Everything is built in a staging folder
-first and moved into app/ only once every step has worked, so a build that
-fails part of the way leaves the page's files as they were, rather than a new
-program beside old notices or frames.
+app/ only changes if the whole build works
 """
 
 import argparse
@@ -61,28 +36,21 @@ OUT = os.path.join(ROOT, "pages", "projects", "tiny", "app")
 WASM_OPT = os.path.expanduser("~/.local/opt/binaryen/bin/wasm-opt")
 TARGET = "wasm32-wasip1"
 
-# Where the project sits inside the page's filesystem, and the name its folder
-# shows under in tiny's tree.
+#folder name that shows up in tiny
 PROJECT_DIR = "tiny"
 
-# The commit graph Source Control draws is capped by how many rows fit, which
-# is only known in the page. Record more than any window could show and cut it
-# there instead.
+#way more commits than would ever fit, the page cuts it off
 GRAPH_LIMIT = "1000"
 
-# Every grid the page can ask for, from COLS, ROWS and PHONE_ROWS in the page's
-# term.js: 40 to 160 columns in steps of four, by 24 to 48 rows in steps of two,
-# which takes in the 30 a phone keeps. Keep the two in step, or the page shows a
-# blank screen behind Start at the sizes this leaves out.
+#every size the page can be, same as COLS and ROWS in term.js
+#change both or the screen is blank until you press start
 START_SIZES = [(c, r) for r in range(24, 49, 2) for c in range(40, 161, 4)]
 
-# The opening frames are drawn by the same tiny.wasm the page runs, under
-# wasmtime, which lives in its own environment beside the other tools.
+#wasmtime gets its own venv
 TOOLS_VENV = os.path.expanduser("~/.local/opt/tiny-web-venv")
 
 
-# wasm-opt refuses a module that uses a feature it was not told about, and
-# the feature names in a module's target_features section are not its flags.
+#wasm-opt needs every feature listed, and it has its own names for them
 FEATURE_FLAGS = {
     "bulk-memory": ["--enable-bulk-memory", "--enable-bulk-memory-opt"],
     "bulk-memory-opt": ["--enable-bulk-memory-opt"],
@@ -97,15 +65,14 @@ FEATURE_FLAGS = {
     "tail-call": ["--enable-tail-call"],
 }
 
-# What Rust's wasm32 targets turn on, for a module that does not say. Every
-# browser current since 2021 supports all of it.
+#what rust turns on when the module doesn't say
 RUST_DEFAULT_FEATURES = ["bulk-memory", "sign-ext", "mutable-globals",
                          "nontrapping-fptoint", "multivalue", "reference-types",
                          "call-indirect-overlong"]
 
 
+#features the module says it uses, None if it doesn't say
 def target_features(path):
-    """The features a module declares it uses, or None if it does not say."""
     with open(path, "rb") as fh:
         d = fh.read()
 
@@ -154,11 +121,7 @@ def kb(n):
 def project(stage):
     commit = run(["git", "rev-parse", "--short", "main"], cwd=CLONE).decode().strip()
 
-    # The files: tiny as published, not the web branch this clone builds from.
-    # Text only. The page builds its filesystem from strings, and the binary
-    # files (the README's screenshots, so far) would add their weight to every
-    # visit for a tree entry nobody opens in a terminal editor. They are left
-    # out, and named in the summary so it is plain what the demo lacks.
+    #files come from main, not web. text only, images would just make it bigger
     files, skipped = {}, []
     with tarfile.open(fileobj=io.BytesIO(run(["git", "archive", "main"], cwd=CLONE))) as tar:
         for m in tar.getmembers():
@@ -169,22 +132,19 @@ def project(stage):
                 except UnicodeDecodeError:
                     skipped.append(m.name)
 
-    # The git answers, asked of a real checkout so they are exactly what git
-    # says, decorations and all. The same flags tiny's own Repo passes.
+    #real answers from a real checkout, same flags tiny uses
     env = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
     with tempfile.TemporaryDirectory() as tmp:
         co = os.path.join(tmp, "checkout")
         run(["git", "clone", "--quiet", "--single-branch", "--branch", "main", CLONE, co])
         asked = {
-            # Source Control: the branch and the changes, the graph, and
-            # whether there are commits and somewhere to push them, which
-            # decide its buttons.
+            #source control
             "status": ["status", "--porcelain=v1", "--branch", "-z"],
             "graph": ["log", "--graph", "--all", "--decorate", "--color=never",
                       "--date=short", "--pretty=format:%h %d %s", "-n", GRAPH_LIMIT],
             "head": ["rev-parse", "--verify", "--quiet", "HEAD"],
             "remote": ["remote"],
-            # The git window's list of branches, here and on the remote.
+            #branch list
             "branches": ["for-each-ref",
                          "--format=%(HEAD)%00%(refname)%00%(upstream:short)%00%(upstream:track,nobracket)",
                          "refs/heads", "refs/remotes"],
@@ -207,11 +167,7 @@ def project(stage):
 
 
 def wasm(stage):
-    # The program keeps the paths of its sources, for Rust's panic messages,
-    # and any C in it would keep them for its asserts (there has been none
-    # since tiny 0.9.0 let tree-sitter go, but the flag costs nothing). Both
-    # are mapped onto ~, so the copy the site ships does not carry this
-    # machine's home folder, and with it the user name.
+    #rust puts file paths in the wasm, this hides my home folder
     home = os.path.expanduser("~")
     c_flags = "CFLAGS_" + TARGET.replace("-", "_")
     env = dict(os.environ)
@@ -236,19 +192,9 @@ def wasm(stage):
         kb(raw), kb(gz), kb(os.path.getsize(built))))
 
 
+#tiny's license and notices to go with the wasm
+#stops if a crate isn't in the notices
 def licenses():
-    """tiny's license and third-party notices, to ship beside tiny.wasm.
-
-    The wasm is tiny plus every crate compiled into it, so it carries their
-    notices the way tiny's own release downloads do: tiny's LICENSE and
-    THIRD-PARTY-NOTICES.md, both from `main`. The notices are tiny's, written
-    for its terminal builds, and the browser build carries a subset (no Lua,
-    no terminal or Windows crates), so a note at the top names what of it is
-    not in this one. A crate in the browser build that the notices do not list
-    stops the build: its notice would be missing. That is asked of `cargo tree`
-    rather than of the program, so it runs before anything is built, and only
-    returns the two files' contents for write_licenses() to put in the stage.
-    """
     license = run(["git", "show", "main:LICENSE"], cwd=CLONE)
     notices = run(["git", "show", "main:THIRD-PARTY-NOTICES.md"], cwd=CLONE).decode("utf-8")
     notices = notices.replace("\r\n", "\n")
@@ -256,17 +202,14 @@ def licenses():
         sys.exit("tiny's THIRD-PARTY-NOTICES.md has no '## Crates' part to check the build against")
     commit = run(["git", "rev-parse", "--short", "main"], cwd=CLONE).decode().strip()
 
-    # Every crate the notices list, a heading each: "### name 1.2.3", or
-    # "### name 1.2.3, 2.0.0" for one used at two versions.
+    #crates in the notices, they look like "### name 1.2.3"
     listed = set()
     crates = notices.split("\n## Crates\n", 1)[1].split("\n## ", 1)[0]
     for m in re.finditer(r"^### ([A-Za-z0-9_-]+) (\d\S*(?:, \d\S*)*)$", crates, re.M):
         for version in m.group(2).split(", "):
             listed.add((m.group(1), version))
 
-    # Every crate inside the wasm: normal dependencies for the browser target,
-    # without the proc-macro crates, which run in the compiler and are not in
-    # the program.
+    #crates that are really in the wasm
     tree = run(["cargo", "tree", "--target", TARGET, "-e", "normal,no-proc-macro",
                 "--prefix", "none", "--no-dedupe"], cwd=CLONE).decode("utf-8")
     inside = set()
@@ -291,16 +234,14 @@ def licenses():
     wrap = dict(width=76, break_on_hyphens=False, break_long_words=False)
     text = textwrap.fill(note, **wrap)
     if left_out:
-        # A crate's name and version are joined by a no-break space while the
-        # list wraps, so a line never ends between the two. A paragraph of its
-        # own, not indented: indented, Markdown would make it a block of code.
+        #the no-break space keeps the name and version on one line
+        #don't indent it or markdown thinks it's code
         names = ", ".join("{}\u00a0{}".format(*c) for c in left_out) + "."
         text += "\n\n" + textwrap.fill(
             "Not in the browser build: " + names, **wrap).replace("\u00a0", " ")
     print("  licenses       {} crates in the wasm, all listed; {} listed ones not in it".format(
         len(inside), len(left_out)))
-    # A rule between the note and tiny's file. A line of = under the note
-    # would make the note a heading.
+    #has to be ---, === would turn the note into a heading
     return license, text + "\n\n---\n\n" + notices
 
 
@@ -312,8 +253,8 @@ def write_licenses(stage, files):
         fh.write(notices)
 
 
+#runs tiny at every size and saves the first frame
 def start_frames(stage):
-    """Run tiny.wasm at every size the page uses and keep its first frame."""
     py = os.path.join(TOOLS_VENV, "bin", "python")
     if not os.path.exists(py):
         run([sys.executable, "-m", "venv", TOOLS_VENV])
@@ -323,12 +264,8 @@ def start_frames(stage):
         sys.exit("start frames failed")
 
 
+#the part that needs wasmtime, runs in its venv
 def start_worker(stage):
-    """The half of start_frames that needs wasmtime, run inside TOOLS_VENV.
-
-    It starts the program and project this run built, from the stage, or the
-    ones already in OUT when this run did not build them.
-    """
     import ctypes
     import time
     import wasmtime
@@ -356,7 +293,7 @@ def start_worker(stage):
     by_rows = {}
     began = time.time()
     with tempfile.TemporaryDirectory() as root:
-        # The filesystem term.js builds in the page, laid out on disk.
+        #same files term.js makes but on disk
         for path, text in project["files"].items():
             full = os.path.join(root, project["dir"], path)
             os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -366,9 +303,7 @@ def start_worker(stage):
         for name, text in project["git"].items():
             with open(os.path.join(root, ".tiny-web", name), "w", encoding="utf-8") as fh:
                 fh.write(text)
-        # The rest of what term.js adds: an empty .git in the project, which
-        # makes tiny take it for a repository, and the project again as the
-        # last commit has it, which the marks beside the line numbers read.
+        #empty .git and the last commit, same as term.js
         os.makedirs(os.path.join(root, project["dir"], ".git"))
         for path, text in project["files"].items():
             full = os.path.join(root, ".tiny-web", "committed", path)
@@ -378,8 +313,7 @@ def start_worker(stage):
         os.makedirs(os.path.join(root, "home", ".config"))
         os.makedirs(os.path.join(root, "tmp"))
 
-        # A fresh instance per size, not one resized: the page starts tiny at
-        # its size, and this has to be that first frame exactly.
+        #starts over for each size, resizing doesn't give the same frame
         for cols, rows in START_SIZES:
             store = wasmtime.Store(engine)
             wasi = wasmtime.WasiConfig()
@@ -397,8 +331,7 @@ def start_worker(stage):
             frame = read(store, ex, "tiny_frame").decode("utf-8")
             by_rows.setdefault(rows, {})["{}x{}".format(cols, rows)] = frame
 
-    # One file for each height: a page is one height at a time, and fetches
-    # only that one.
+    #one file per height so the page only gets the one it needs
     import brotli
     os.makedirs(os.path.join(stage, "start"))
     raw = packed = 0
@@ -411,9 +344,7 @@ def start_worker(stage):
     print("  start/         {} frames in {} files, {:.1f}s   {} raw, ~{} brotli".format(
         len(START_SIZES), len(by_rows), time.time() - began, kb(raw), kb(packed)))
 
-    # The syntax definitions' acknowledgments live in tiny's code rather than
-    # in a file (see licenses() above), so they are asked of the same program
-    # the page runs, and shipped beside it.
+    #the syntax credits are only in the program so ask it for them
     store = wasmtime.Store(engine)
     store.set_wasi(wasmtime.WasiConfig())
     ex = linker.instantiate(store, module).exports(store)
@@ -424,26 +355,25 @@ def start_worker(stage):
     print("  acknowledgments SYNTAX-ACKNOWLEDGMENTS.md   {} for the syntax definitions".format(kb(len(text))))
 
 
+#moves it all into app/ once everything worked
 def install(stage):
-    """Move what this run built into OUT, once every step has worked. start/
-    is replaced whole, so a height the page no longer uses does not linger."""
     os.makedirs(OUT, exist_ok=True)
     for name in os.listdir(stage):
         made, dest = os.path.join(stage, name), os.path.join(OUT, name)
         if os.path.isdir(made):
             shutil.rmtree(dest, ignore_errors=True)
         os.replace(made, dest)
-    # Every frame was in one start.json before they were split by height.
+    #old one from before they were split up
     if os.path.isdir(os.path.join(OUT, "start")) and os.path.exists(os.path.join(OUT, "start.json")):
         os.remove(os.path.join(OUT, "start.json"))
-    # The notices were a .txt before tiny wrote them as Markdown.
+    #this used to be a .txt
     if os.path.exists(os.path.join(OUT, "THIRD-PARTY-NOTICES.md")) \
             and os.path.exists(os.path.join(OUT, "THIRD-PARTY-NOTICES.txt")):
         os.remove(os.path.join(OUT, "THIRD-PARTY-NOTICES.txt"))
 
 
+#hash of every file for the page
 def manifest():
-    """Write the content hash of each file that is built, for the page."""
     def entry(name):
         with open(os.path.join(OUT, name), "rb") as fh:
             return {"file": name, "hash": hashlib.md5(fh.read()).hexdigest()[:8]}
@@ -475,8 +405,7 @@ def main():
         return start_worker(a.start_worker)
     every = not (a.project or a.wasm or a.start)
     print("building tiny for the browser...")
-    # In the clone's target/, which its .gitignore already keeps out of git,
-    # on the same disk as OUT so the files move in with a rename.
+    #in target/ so git ignores it, and it's on the same disk
     os.makedirs(os.path.join(CLONE, "target"), exist_ok=True)
     stage = tempfile.mkdtemp(prefix="site-stage-", dir=os.path.join(CLONE, "target"))
     try:

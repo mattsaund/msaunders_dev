@@ -1,72 +1,15 @@
-/* ============================================================
-   cosmos.js : app
-
-   Wires the controls to the renderer and to the code emitters.
-
-   The control list is a single spec, and every control names the
-   config key it writes. Adding a knob means adding one entry here,
-   not touching the HTML, the render call and the exporters
-   separately and hoping they agree.
-
-   ------------------------------------------------------------
-   WHAT HAPPENS WHEN A SLIDER MOVES
-
-     the control's handler writes cfg[key], then calls changed():
-       -> sync()       pushes cfg back out to every control: the
-                       readouts, the rows that hide themselves, any
-                       value it had to nudge to stay sensible
-       -> rebuild()    body = Cosmos.build(cfg, grid), then:
-            paint()    draw one frame into the <pre>
-            code()     re-emit both source panes
-
-   Spin, direction, rotation speed and color skip rebuild(), because
-   build() never reads them: the body they would rebuild is the one
-   already there. They carry `keepBody: true` in SPEC. Font size
-   does not: it decides how many rows the grid has, and that is a
-   different body.
-
-   While the planet spins, tick() runs on requestAnimationFrame,
-   moves the angle on by however much real time has passed, and
-   calls paint() as often as the motion needs and the machine can
-   comfortably afford. With spin off the loop stops altogether.
-
-   cfg is the single source of truth. Everything on the page is
-   derived from it, never the other way round, which is why sync()
-   only ever pushes outward.
-
-   IN THIS FILE
-     font probe ...... measures the glyph shape the browser picked
-     SPEC ............ every control, as one list of data
-     build ........... turns SPEC into DOM
-     sync ............ cfg -> controls
-     render loop ..... rebuild, sizing, pacing, paint, tick
-     highlight ....... a small tokenizer for the two source panes
-     code panes ...... emit and tab switching
-     copy ............ the clipboard helper, shared by both buttons
-     screenshot ...... the same frame, drawn into a 4K PNG
-     buttons ......... randomize and reset
-     console hook .... window.__cosmos
-     handshake ....... the ping that keeps cosmos.py alive
-     go .............. first paint
-   ============================================================ */
+//hooks the controls up to the planet and the code panes
 (function () {
   'use strict';
 
-  /* --- font probe ------------------------------------------- */
-
-  /* The glyph's advance decides the column count, and the disk is only round
-     if that count is derived from the real one. Measure it off a throwaway
-     <pre> rather than trusting the usual 0.6.
-
-     The stack named here has to be the stack the planet is drawn in, or the
-     grid gets cut for a glyph nobody is looking at. Returns 0 if the page is
-     not far enough along to measure, which setAspect then ignores. */
+  //measures how wide the font really is so the planet comes out round
+  //has to be the font the planet is drawn in
   var FONT = '"Paper Mono", monospace';
   function measureAspect() {
     var probe = document.createElement('pre');
     probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;' +
                           'font:100px/1 ' + FONT + ';white-space:pre;margin:0';
-    probe.textContent = new Array(41).join('M');          // 40 glyphs
+    probe.textContent = new Array(41).join('M'); //40 letters
     document.body.appendChild(probe);
     var w = probe.getBoundingClientRect().width / 40;
     document.body.removeChild(probe);
@@ -75,52 +18,24 @@
   Cosmos.setAspect(measureAspect());
 
   var cfg = Cosmos.defaults();
-  var body = null;   // what Cosmos.build made of cfg; rebuild() keeps it current
+  var body = null; //the planet Cosmos.build made from cfg
 
-  /* --- SPEC: every control, as data ------------------------- *
-     In page order. One entry is one row of the controls panel.
-
-       key       the cfg property it writes; also what `when` refers to
-       name      the row's caption: above the control, or beside it for a
-                 check or the color swatch
-       type      range | select | check | color | seg | number
-       min, max  the real range a range control spans. The page shows 0 to
-                 100 and fromSlider maps the position onto this, unless:
-       real      the slider carries its own value rather than a position, for
-                 the two settings whose numbers mean something on sight: a
-                 font size in px and a count of craters. A brightness of 1.35
-                 does not read as anything, so it stays a position
-       fmt       how a real slider or a number box reads out
-       invert    the slider runs backward against the value it writes
-       keepBody  build() never reads this setting, so changing it skips
-                 the rebuild, see changed()
-       when      only show this row while cfg[when] is truthy
-
-     Adding a knob is one entry here plus one key in Cosmos.defaults().
-     Nothing else in this file has to learn about it. */
+  //every control in order. to add one put it here and in Cosmos.defaults()
+  //real shows the real number instead of 0 to 100, invert runs it backwards
+  //keepBody means it doesn't need a new planet, when hides it unless that setting is on
   var SPEC = [
     { key: 'texture', name: 'texture', type: 'select', options: [
         ['rock', 'rock'], ['ice', 'ice'],
         ['gas', 'gas giant'], ['lava', 'lava'], ['desert', 'desert']
       ] },
-    /* Glyph height, and so the resolution as well: the grid always fills the
-       panel, so a smaller glyph is simply more of them. rebuild() turns this
-       into a row count, and the number on the slider is the height in pixels
-       a character actually gets. */
+    //letter size, smaller means more of them
     { key: 'size', name: 'font size', type: 'range', min: 4, max: 40, real: true,
       fmt: function (v) { return Math.round(v) + ' px'; } },
-    /* How much of the panel the body fills, from a speck to the whole thing.
-       It stops at 1 on purpose: past that the planet would run off its own
-       frame and get cut, and the frame is the picture. Unlike font size this
-       changes no character counts at all, only how much sky each one covers,
-       and it rides into both exports through EXT_X and EXT_Y. */
+    //stops at 1 so the planet never gets cut off
     { key: 'zoom', name: 'zoom', type: 'range', min: 0.08, max: 1 },
-    /* The top of this range is well past the point where the lit side starts
-       clipping to a solid block of '@'. That is deliberate: a blown out planet
-       is a look, and the ramp only has ten steps to lose. */
+    //goes high enough to blow it out on purpose
     { key: 'brightness', name: 'brightness', type: 'range', min: 0.35, max: 3 },
-    /* Writes ambient light, but reads as its opposite: more shadow is less
-       light on the night side. See toSlider/fromSlider. */
+    //backwards, more shadow is less ambient
     { key: 'ambient', name: 'shadow', type: 'range', min: 0, max: 0.6, invert: true },
     { key: 'craters', name: 'crater count', type: 'range', min: 0, max: 45, real: true },
     { key: 'lumpiness', name: 'lumpiness', type: 'range', min: 0, max: 1.4 },
@@ -129,37 +44,24 @@
     { key: 'rings', name: 'rings', type: 'check' },
     { key: 'ringInner', name: 'ring inner', type: 'range', min: 1.05, max: 2.4, when: 'rings' },
     { key: 'ringOuter', name: 'ring outer', type: 'range', min: 1.1, max: 3.2, when: 'rings' },
-    /* Preview only. The exports always animate, whatever this says: unchecking
-       it parks the angle where it is, which is what you want while dialing in
-       a texture or lining up a frame to copy. The two controls it hides do
-       reach the exports, so a parked preview still exports a spinning planet
-       at the speed and direction last set here. */
+    //only stops the preview, the code you copy always spins
     { key: 'spin', name: 'spin', type: 'check', keepBody: true },
     { key: 'direction', name: 'direction', type: 'seg', when: 'spin', keepBody: true,
       options: [[-1, 'clockwise'], [1, 'counterclockwise']] },
     { key: 'speed', name: 'rotation speed', type: 'range', min: 0, max: 0.6, when: 'spin',
       keepBody: true },
     { key: 'color', name: 'color', type: 'color', keepBody: true },
-    /* A number box, so it carries the value itself, never a 0 to 100
-       position. The top is the PRNG's own: seeds are read as unsigned 32 bit,
-       so anything past it would just wrap round to a smaller one. */
+    //number box, the max is as high as the random function goes
     { key: 'seed', name: 'seed', type: 'number', min: 0, max: 4294967295, step: 1,
       fmt: function (v) { return String(Math.round(v)); } }
   ];
 
-  /* Every slider runs 0 to 100 whatever it actually writes, so the controls
-     column reads as one set of dials rather than as eleven unrelated number
-     lines. The real range lives in SPEC and never reaches the page: these two
-     functions are the only place the two scales meet, which is what keeps the
-     handler, the readout and the opening position from disagreeing.
-
-     `invert` still flips the direction, for the one slider that reads as the
-     opposite of the value it writes. */
+  //every slider shows 0 to 100, these two switch between that and the real value
   var SLIDER_MAX = 100;
 
   function toSlider(c, v) {
-    if (c.real) return Math.round(v);                   // carries its own value
-    var t = (v - c.min) / (c.max - c.min);              // real value as 0..1
+    if (c.real) return Math.round(v); //already the real value
+    var t = (v - c.min) / (c.max - c.min); //0 to 1
     if (c.invert) t = 1 - t;
     return Math.round(clamp01(t) * SLIDER_MAX);
   }
@@ -173,30 +75,17 @@
 
   function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
 
-  /* Rounded to six places, far finer than one step of any slider. Both
-     exports write each setting out digit for digit (see n() in emit.js),
-     and this is what keeps that to 0.182 rather than 0.18200000000000016. */
+  //six places so the code doesn't say 0.18200000000000016
   function tidy(v) { return Math.round(v * 1e6) / 1e6; }
 
   var host = document.getElementById('controls');
   var out = document.getElementById('out');
   var stage = document.querySelector('.stage');
   var dims = document.getElementById('dims');
-  /* key -> { input, val, wrap, spec }, filled in as the controls are built, so
-     sync() can find every piece of a row again without another DOM query.
-     val is null on an inline row, a check or the color swatch, which has no
-     readout. */
+  //parts of each row so sync() can find them
   var nodes = {};
 
-  /* --- build the controls ----------------------------------- *
-     One pass over SPEC, building each row as: a label line with the name and
-     the live readout, then whatever input the type calls for, then the
-     listener that writes back into cfg. The handlers differ only in which
-     event they listen for and how much work the change costs.
-
-     Checkboxes and the color swatch break that layout. They are small enough
-     to carry their name beside them, like a form label, and they show their
-     own value, so they skip the label line entirely. */
+  //builds the controls
   SPEC.forEach(function (c) {
     var wrap = document.createElement('div');
     wrap.className = 'ctl';
@@ -204,7 +93,7 @@
 
     var inline = c.type === 'check' || c.type === 'color';
 
-    /* The label line: the name on the left, the live readout on the right. */
+    //name on the left, value on the right
     var val = null;
     if (!inline) {
       var top = document.createElement('div');
@@ -223,9 +112,7 @@
     if (c.type === 'range') {
       input = document.createElement('input');
       input.type = 'range';
-      /* 0 to 100 on the page, and fromSlider turns the position back into
-         whatever the renderer wants. A `real` control keeps its own range, so
-         the number under the thumb is the setting itself. */
+      //0 to 100 unless it's real
       input.min = c.real ? c.min : 0;
       input.max = c.real ? c.max : SLIDER_MAX;
       input.step = 1;
@@ -262,8 +149,7 @@
       });
     }
 
-    /* An inline row wraps its input in a <label> with the name after it, so
-       clicking the word works as well as clicking the box or the swatch. */
+    //goes inside the label so clicking the name works too
     if (inline) {
       var lab = document.createElement('label');
       lab.className = 'ctl__inline';
@@ -278,12 +164,9 @@
     if (c.type === 'range' || c.type === 'number') {
       input.addEventListener('input', function () {
         var raw = Number(input.value);
-        /* A box being typed into can hold nothing, or half a number, which
-           Number() reads as 0 or NaN. Neither is a setting, so wait for the
-           next keystroke instead of redrawing a planet nobody asked for. */
+        //skip it if the box is empty or half typed
         if (input.value === '' || !isFinite(raw)) return;
-        /* A slider holds a position to translate. A number box holds the
-           value itself, kept to a whole number inside its range. */
+        //sliders get converted, number boxes just stay in range
         cfg[c.key] = c.type === 'range'
           ? fromSlider(c, raw)
           : Math.min(c.max, Math.max(c.min, Math.floor(raw)));
@@ -300,26 +183,16 @@
     host.appendChild(wrap);
   });
 
-  /* Everything a control does once its value is in cfg. A `keepBody`
-     setting is one build() never reads, so the body stays as it is and only
-     what hangs off the setting is redone: the pace for speed, the ink for
-     color, the source panes for both. Anything else is a new body. */
+  //runs after any control changes
   function changed(c) {
     sync();
     if (c.keepBody) { gap = paceOf(); dress(); code(); }
     else rebuild();
   }
 
-  /* --- state -> controls ------------------------------------ */
-
-  /* Make the page agree with cfg. One way only: cfg is the truth. Called after
-     anything that changes it, including the changes that come from code rather
-     than from a control (Randomize, Reset, the console hook), which is why it
-     rewrites every row rather than just the one that moved. */
+  //makes the controls match cfg
   function sync() {
-    /* An inner radius above the outer one draws nothing at all, which looks
-       like a bug rather than a setting. Keep them ordered before anything is
-       shown, so the rows below report the nudged value like any other. */
+    //outer ring has to stay bigger than the inner one
     if (cfg.ringOuter < cfg.ringInner + 0.15) {
       cfg.ringOuter = tidy(Math.min(nodes.ringOuter.spec.max, cfg.ringInner + 0.15));
     }
@@ -333,56 +206,42 @@
       } else if (c.type === 'check') {
         nd.input.checked = !!v;
       } else if (c.type === 'range') {
-        /* The only control whose page value is not its config value. A select,
-           a color well and a number box all carry the setting itself. */
+        //only sliders show something different from cfg
         nd.input.value = toSlider(c, v);
       } else {
         nd.input.value = v;
       }
 
-      /* The readout. Inline rows have none at all, and a select or a seg
-         already shows its own value, so theirs stays blank. */
+      //these don't have a value to show
       if (nd.val) {
         if (c.type === 'select' || c.type === 'seg') nd.val.textContent = '';
-        /* The readout reports the slider, not the setting behind it: every
-           range reads 0 to 100 like every other one. A number box is the
-           exception, since the number in it is the value itself. */
+        //shows the slider number, not the real value
         else if (c.type === 'number') nd.val.textContent = c.fmt ? c.fmt(v) : String(v);
         else nd.val.textContent = c.fmt ? c.fmt(toSlider(c, v))
                                         : String(toSlider(c, v));
       }
 
-      /* Rows that mean nothing right now, like the ring radii with the rings
-         switched off, are hidden rather than left to be dragged for nothing. */
+      //hide it if it doesn't do anything right now
       if (c.when) nd.wrap.style.display = cfg[c.when] ? '' : 'none';
     });
 
-    wake();   // spin may have just come on, from a checkbox, Reset or the console
+    wake(); //spin might have just turned on
   }
 
-  /* --- render loop ------------------------------------------ */
-  var angle = 0;       // how far the body has turned, in radians
-  var last = 0;        // timestamp of the previous tick; 0 while the loop is parked
-  var painted = 0;     // timestamp of the last repaint
-  var gap = 0;         // milliseconds between repaints while spinning, see paceOf()
-  var cost = 0;        // what a repaint costs the main thread, in ms, see tick()
-  var drawPx = 8;      // the font size the art is drawn at, see fitIn() and settle()
-  var shown = '';      // the frame that is in the <pre> right now
-  var looping = false; // whether tick() is scheduled
+  //drawing
+  var angle = 0; //how far it's turned in radians
+  var last = 0; //time of the last tick, 0 when it's stopped
+  var painted = 0; //time of the last redraw
+  var gap = 0; //ms between redraws, see paceOf()
+  var cost = 0; //ms a redraw takes, see tick()
+  var drawPx = 8; //font size it's drawn at
+  var shown = ''; //what's on screen right now
+  var looping = false; //is tick() running
 
-  /* Re-derive the body from cfg, then repaint and re-emit. The expensive path:
-     it re-scatters every feature and, for a lumpy body, re-measures the
-     bounding radius over 800 directions. Fine on a slider drag, but that is
-     why the cheap settings are allowed to skip it.
-
-     The stage is measured once, here, and everything that hangs off its size
-     is settled at the same time. A frame then never has to ask the page for
-     its layout, which would be a style recalculation per frame for an answer
-     that only changes when this runs. */
+  //makes a new planet from cfg. slow, so some settings skip it
   function rebuild() {
     var box = stageBox();
-    /* The frame is cut to the panel it fills, and the grid to the glyph size
-       asked for. Neither is a setting, so neither lives in cfg. */
+    //sized to fit the panel
     body = Cosmos.build(cfg, { rows: rowsFor(box, cfg.size), wide: shapeOf(box) });
     drawPx = fitIn(box);
     gap = paceOf();
@@ -390,83 +249,39 @@
     paint();
     settle(box);
     code();
-    /* That was a fresh frame, so tick() can wait a full beat before the next.
-       While a slider is dragged, this is what stops the planet being drawn
-       twice a frame, once here and once more by the loop. */
+    //counts as a frame so it doesn't get drawn twice
     painted = performance.now();
   }
 
-  /* The stage's box, in CSS px. Everything about the grid is measured off
-     this one rectangle: its shape becomes the frame's shape, its height over
-     the font size becomes the row count, and the two together decide the
-     size the glyphs are finally drawn at. The stage has no padding (see
-     .stage in app.css), so its client size is all the art gets. Zero on
-     either side means the page is not laid out yet, which every caller
-     checks for. */
+  //size of the panel in px
   function stageBox() {
     return { w: stage.clientWidth, h: stage.clientHeight };
   }
 
-  /* The panel's shape, width over height. Cosmos.build cuts the frame to this,
-     so the glyph grid covers the whole panel rather than sitting inside it as
-     a smaller box with an edge around the art. */
+  //width / height of the panel
   function shapeOf(box) {
     return (box.w > 0 && box.h > 0) ? box.w / box.h : 1;
   }
 
-  /* How many rows it takes to draw glyphs `px` tall down the panel.
-
-     The grid fills the panel, so the row count and the glyph size are two
-     readings of one number and only one of them needs a slider. The slider
-     carries the one a person can see.
-
-     Capped by a glyph budget rather than a row count, because the columns
-     follow the panel's shape: the same rows cost twice as much in a panel
-     twice as wide. Past the cap the glyphs come out larger than the slider
-     asked for, which is a better failure than a frame that takes longer to
-     draw than the screen takes to refresh. The budget is high enough that the
-     smallest font on the slider is reachable on a normal screen; it only
-     bites on a very large display.
-
-     The row count is a whole number, so the glyph height can only land within
-     half a row of what was asked for: the error is px * px / (2 * height), a
-     fraction of a pixel at 6px and under a pixel at 40. Honoring the request
-     exactly would mean leaving up to a row of empty panel under the art. The
-     slider is a request, filled to within less than one glyph. */
+  //how many rows fit at this letter size
+  //capped because tiny letters get really slow
   var GLYPH_BUDGET = 180000;
 
   function rowsFor(box, px) {
-    if (!(box.w > 0 && box.h > 0)) return 24;   // nothing laid out to measure
+    if (!(box.w > 0 && box.h > 0)) return 24; //nothing to measure yet
     var cap = Math.sqrt(GLYPH_BUDGET * Cosmos.aspect() * box.h / box.w);
     return Math.max(6, Math.round(Math.min(box.h / px, cap)));
   }
 
-  /* The size the art is actually drawn at: whatever makes the grid fill the
-     panel exactly. The font size slider chose the row count (rowsFor), and
-     this turns that count back into a pixel size, which is the requested one
-     to within half a row.
-
-     Never smaller than the fit, and that is the point: the grid is cut to the
-     panel's shape, so any smaller size would just leave a margin, and a
-     margin around the art makes the planet look boxed in.
-
-     Not rounded to whole pixels either. Rounding down would cost up to a
-     pixel per row, which over a couple of hundred rows is a visible strip of
-     empty panel along the bottom edge. */
+  //letter size that fills the panel
   function fitIn(box) {
-    if (!(box.w > 0 && box.h > 0)) return 8;    // nothing laid out yet to measure
+    if (!(box.w > 0 && box.h > 0)) return 8; //nothing to measure yet
     return Math.max(2, Math.min(box.w / (body.cols * Cosmos.aspect()), box.h / body.rows));
   }
 
-  /* fitIn() trusts the arithmetic, and a browser may lay the glyphs out a
-     hair wider than it says. Firefox rounds every glyph's advance to a
-     sixtieth of a pixel, which over a few hundred columns comes to a pixel
-     or two: enough to cut off the last column and push the art off center.
-     So look at what was actually laid out, and shrink the type until it
-     fits. Once per rebuild, never per frame, and where nothing overruns it
-     costs one measurement of a layout that was happening anyway. */
+  //firefox makes letters a tiny bit wider, so check the real size and shrink it to fit
   function settle(box) {
-    if (!(box.w > 0 && box.h > 0)) return;      // nothing laid out yet to fit
+    if (!(box.w > 0 && box.h > 0)) return; //nothing to fit yet
     for (var k = 0; k < 3; k++) {
       var r = out.getBoundingClientRect();
       if (!(r.width > box.w || r.height > box.h)) return;
@@ -475,44 +290,24 @@
     }
   }
 
-  /* How long to wait between repaints while the planet turns, going by the
-     motion alone. tick() may wait longer still, see DUTY.
-
-     The art can only show movement in whole glyphs, so repainting faster than
-     the surface crosses a glyph just draws the same picture again. At the
-     default speed the surface takes most of a tenth of a second to cross one,
-     so repainting sixty times a second regardless would spend most of a CPU
-     core redrawing frames that had not changed. Instead this paces repaints
-     at two per glyph crossing at the fastest moving point, never more often
-     than the screen refreshes, and never less than four a second.
-
-     The fastest point is the equator facing the viewer, out at the body's
-     furthest reach for a lumpy one, or the inner edge of the rings, whose
-     material outruns the surface by up to about 1.7 times (see the
-     Keplerian shear in planet.js). */
+  //how often it needs to redraw, no point going faster than one letter at a time
   function paceOf() {
-    var spin = Math.abs(cfg.speed);                      // radians per second
-    var glyph = 2 * body.extX / body.cols;               // one column, in body radii
+    var spin = Math.abs(cfg.speed); //radians per second
+    var glyph = 2 * body.extX / body.cols; //one letter
     var reach = Math.max(body.max, body.rings ? 1.7 : 1);
-    var crossings = spin * reach / glyph;                // glyphs crossed per second
+    var crossings = spin * reach / glyph; //letters crossed per second
     if (!(crossings > 0)) return 250;
     return Math.min(250, Math.max(1000 / 60, 1000 / (2 * crossings)));
   }
 
-  /* Everything about the <pre> except its text: the size and color the glyphs
-     are drawn in, and the grid readout laid over the top of the stage. These
-     only change on a rebuild or a new color, so they stay out of the per
-     frame path. */
+  //font size, color and the grid size on top
   function dress() {
     out.style.fontSize = drawPx.toFixed(3) + 'px';
     out.style.color = cfg.color;
     dims.textContent = body.cols + ' x ' + body.rows + ' glyphs';
   }
 
-  /* Draw the body at the current angle into the <pre>. It writes only when the
-     frame actually differs from the one on screen: handing the page the same
-     text again still costs a full relayout of every glyph in it. The existing
-     text node is updated in place rather than replaced. */
+  //draws it, but only if something changed
   function paint() {
     var art = Cosmos.render(body, angle);
     if (art === shown) return;
@@ -521,76 +316,43 @@
     shown = art;
   }
 
-  /* The least time the loop leaves between repaints, as a multiple of what a
-     repaint costs. At 3, drawing the planet never takes more than about a
-     third of the main thread. Only heavy frames ever reach this, a lumpy
-     body at a small font size above all: they are drawn less often rather
-     than pinning a core, and the page stays responsive around them. */
+  //keeps drawing under about a third of the cpu
   var DUTY = 3;
 
-  /* The animation loop, scheduled only while the planet spins.
-
-     The angle advances by real elapsed time rather than a fixed step, so a
-     slow frame does not slow the planet down, and it advances on every tick
-     even when that tick does not repaint, so pacing never changes how fast
-     the planet turns, only how often it is drawn.
-
-     With spin off the loop stops outright rather than ticking over idle, and
-     wake() starts it again. Starting again from last = 0 is what stops the
-     planet lurching forward by the whole pause the moment spin comes back. */
+  //spins it. goes by real time so slow frames don't slow the planet down
   function tick(now) {
     if (!cfg.spin) { looping = false; last = 0; return; }
     requestAnimationFrame(tick);
     if (last) angle += (now - last) / 1000 * cfg.speed * cfg.direction;
     last = now;
-    /* Half a refresh of slack, so a 33ms pace lands on every second frame of
-       a 60Hz screen rather than drifting to every third. */
+    //a little early is fine, otherwise it skips frames at 60hz
     if (now - painted < Math.max(gap, cost * DUTY) - 8) return;
     painted = now;
 
     var t0 = performance.now();
     paint();
-    /* Asking for a size makes the browser lay the new frame out now rather
-       than after this callback, so the time below covers the layout too. It
-       is the same layout either way; this only moves it. */
+    //makes the browser lay it out now so it counts in the time below
     void out.offsetHeight;
     var ms = performance.now() - t0;
-    /* Smoothed, so one slow frame, a garbage collection say, does not hold
-       the planet back for long. */
+    //averaged so one slow frame doesn't matter
     cost = cost ? cost * 0.75 + ms * 0.25 : ms;
   }
 
-  /* Start the loop if the planet should be spinning and it is not already
-     running. Called from sync(), so any change that turns spin on, from a
-     checkbox to Reset to the console hook, brings the loop back. */
+  //starts it if it should be spinning and isn't
   function wake() {
     if (looping || !cfg.spin) return;
     looping = true;
     requestAnimationFrame(tick);
   }
 
-  /* --- highlight ------------------------------------------- *
-     Enough of a tokenizer to color the two source panes, and no more. A
-     highlighting library would be the only dependency this project has, for a
-     job that comes to a handful of patterns when the only two languages it
-     will ever see are the two it writes itself.
-
-     Everything goes out escaped. The input is always our own emitter's
-     output, so there is nothing hostile in it, but escaping is what makes
-     that a property of the code rather than a thing to remember. */
+  //colors the code panes, a library would be way too much for this
 
   function esc(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  /* First pattern to match at a position wins, so strings come before
-     comments and triple quotes before single ones. A # inside a Python string
-     is never read as a comment, because the scanner never lands inside a
-     string: the string rule swallows it whole.
-
-     Every group inside a rule must be non-capturing. The scanner joins these
-     into one alternation and finds the rule by group number, so a stray
-     capture would shift every index after it. */
+  //first match wins so strings go before comments
+  //groups in here have to be (?:) or the numbering breaks
   var RULES = {
     py: [
       ['str', /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/],
@@ -608,8 +370,7 @@
     ]
   };
 
-  /* Compiled once rather than once per emit: both panes are rebuilt on every
-     slider move, and building a regex this size per frame would show. */
+  //made once, every slider move would be slow
   var SCANNER = {};
   Object.keys(RULES).forEach(function (lang) {
     SCANNER[lang] = new RegExp(RULES[lang].map(function (r) {
@@ -617,7 +378,7 @@
     }).join('|'), 'g');
   });
 
-  /* `src` as HTML, with every token wrapped in the span its rule names. */
+  //src as html with colors
   function highlight(src, lang) {
     var rules = RULES[lang], re = SCANNER[lang];
     var out = '', last = 0, m, i;
@@ -631,21 +392,18 @@
     return out + esc(src.slice(last));
   }
 
-  /* --- code panes ------------------------------------------ */
+  //code panes
   var panes = { py: document.querySelector('#pane-py code'),
                 js: document.querySelector('#pane-js code') };
-  var current = 'py';   // which tab is showing, and so what Copy will copy
+  var current = 'py'; //tab that's open
 
-  /* Both panes every time, not just the visible one. Emitting is a millisecond
-     or two and doing both here keeps switching tabs instant. */
+  //does both so switching tabs is instant
   function code() {
     panes.py.innerHTML = highlight(Emit.python(cfg, body), 'py');
     panes.js.innerHTML = highlight(Emit.javascript(cfg, body), 'js');
   }
 
-  /* Tab switching, which is only ever a class on the tab and a class on the
-     pane it names, plus the tab's aria-selected for screen readers. The panes
-     are both already up to date. */
+  //tabs
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
     t.addEventListener('click', function () {
       current = t.dataset.pane;
@@ -658,20 +416,13 @@
     });
   });
 
-  /* --- copy ------------------------------------------------- */
-
-  /* A button that flashes a confirmation has to know what it said before.
-     Reading it on the first press and parking it on the element means the
-     answer comes from the page itself, so renaming a button in the HTML can
-     never leave this file holding a stale copy of its name. */
+  //saves the button's name so it can go back to it
   function restingLabel(btn) {
     if (!btn.dataset.label) btn.dataset.label = btn.textContent;
     return btn.dataset.label;
   }
 
-  /* Say `word` on `btn` for a beat, then put its own name back. A second
-     press inside that beat starts the beat over rather than letting the
-     first one's timer cut the second word short. */
+  //shows a word on the button then puts the name back
   function flash(btn, word) {
     var label = restingLabel(btn);
     btn.textContent = word;
@@ -679,14 +430,8 @@
     btn.flashTimer = setTimeout(function () { btn.textContent = label; }, 1200);
   }
 
-  /* Put `text` on the clipboard, then flash `btn` to say it worked. Both copy
-     buttons come through here: Copy in the code panel head, which takes
-     whichever source pane is on show, and Copy planet under the controls,
-     which takes the art.
-
-     navigator.clipboard needs a secure context, and this tool is meant to work
-     opened straight off the disk over file://. Fall back to a scratch textarea
-     and execCommand, which does not care. */
+  //copies text, both copy buttons use this
+  //the clipboard api doesn't work when you open the file directly so there's a backup
   function copyToClipboard(text, btn) {
     var done = function () { flash(btn, 'Copied'); };
     if (navigator.clipboard && window.isSecureContext) {
@@ -700,7 +445,7 @@
       ta.style.cssText = 'position:fixed;top:-9999px';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { /* nothing to do */ }
+      try { document.execCommand('copy'); done(); } catch (e) { /*nothing to do*/ }
       document.body.removeChild(ta);
     }
   }
@@ -710,39 +455,23 @@
     copyToClipboard(panes[current].textContent, copyBtn);
   });
 
-  /* The planet as plain text, read back out of the <pre> rather than rendered
-     again. That way what lands on the clipboard is the exact frame that was on
-     screen when the button went down, not one a few milliseconds further round.
-     Cosmos.render joins its rows with newlines and leaves no trailing one, so
-     this pastes into a text document as it stands. */
+  //copies the planet exactly how it is on screen
   var artBtn = document.getElementById('copy-art');
   artBtn.addEventListener('click', function () {
     copyToClipboard(out.textContent, artBtn);
   });
 
-  /* --- screenshot ------------------------------------------ *
-     The planet as a picture rather than as text: the frame that is on screen,
-     drawn large on black and handed over as a PNG.
+  //saves what's on screen as a 4k png
 
-     Nothing is re-rendered. The glyphs come out of the <pre>, the same place
-     the copy button reads from, so the file and the clipboard always agree
-     about which frame they caught. */
+  var SHOT_W = 3840, SHOT_H = 2160; //4k
+  var SHOT_PAD = 0.04; //margin
 
-  var SHOT_W = 3840, SHOT_H = 2160;   // 4K, and the only size this offers
-  var SHOT_PAD = 0.04;                // fraction of the frame kept as margin
-
-  /* The blank margin around the art, as [top, bottom, left, right] row and
-     column indices, or null if there is no ink at all.
-
-     Worth trimming rather than drawing as is. The frame deliberately carries
-     empty sky, since it is cut to hold the body at any tilt, and a ring system
-     seen edge on sits in a band through the middle of it. Saving that verbatim
-     spends most of a 4K canvas on black. */
+  //finds the empty space around the art so it can be cut off
   function inkBox(lines) {
     var top = -1, bottom = -1, left = Infinity, right = -1, i, a, b;
     for (i = 0; i < lines.length; i++) {
       a = lines[i].search(/\S/);
-      if (a < 0) continue;                       // a row of pure sky
+      if (a < 0) continue; //empty row
       b = lines[i].replace(/\s+$/, '').length - 1;
       if (top < 0) top = i;
       bottom = i;
@@ -752,17 +481,11 @@
     return top < 0 ? null : [top, bottom, left, right];
   }
 
-  /* Lay `text` out on a 4K canvas in `color` on black, and hand back the
-     canvas. Null if there is nothing to draw.
-
-     The type is sized from the canvas's own measurement of the glyph rather
-     than from Cosmos.aspect(). The two should agree, both being Paper Mono,
-     but it is the canvas doing the drawing, so it is the canvas that gets to
-     say whether the art fits. */
+  //draws it on a 4k canvas, null if there's nothing there
   function shotCanvas(text, color) {
     var all = text.split('\n');
     var box = inkBox(all);
-    if (!box) return null;                       // nothing drawn, nothing to save
+    if (!box) return null; //nothing to save
     var lines = all.slice(box[0], box[1] + 1).map(function (l) {
       return l.slice(box[2], box[3] + 1);
     });
@@ -775,9 +498,7 @@
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, SHOT_W, SHOT_H);
 
-    /* Measured once at a reference size and scaled from there: the advance of
-       a monospace glyph is linear in the font size, so one measureText answers
-       for every size this might pick. */
+    //measure once then scale it
     var REF = 100;
     ctx.font = REF + 'px ' + FONT;
     var perPx = (ctx.measureText('M').width || REF * Cosmos.aspect()) / REF;
@@ -787,8 +508,7 @@
     ctx.font = size + 'px ' + FONT;
     ctx.fillStyle = color;
     ctx.textBaseline = 'middle';
-    /* Line height 1, to match the <pre> on screen, so the art keeps the
-       proportions it was designed at. */
+    //line height 1, same as the page
     var x = (SHOT_W - cols * perPx * size) / 2;
     var y = (SHOT_H - rows * size) / 2;
     for (i = 0; i < rows; i++) ctx.fillText(lines[i], x, y + (i + 0.5) * size);
@@ -797,9 +517,7 @@
 
   var shotBtn = document.getElementById('screenshot');
   shotBtn.addEventListener('click', function () {
-    /* All read before anything async, so what gets saved is the frame that
-       was up when the button went down rather than one a few turns later, and
-       the file is named for the planet it shows. */
+    //read it now so you get the frame you clicked on
     var text = out.textContent, color = cfg.color;
     var file = 'cosmos-' + cfg.texture + '-' + Math.round(cfg.seed) + '.png';
 
@@ -815,27 +533,18 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        /* Released on a later turn of the loop. Revoking it in the same tick
-           can beat the download to the file in some browsers. */
+        //wait a bit, some browsers cancel the download if this is too fast
         setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
         flash(shotBtn, 'Saved');
       }, 'image/png');
     };
 
-    /* A canvas draws in whatever font has arrived by then, so wait for the
-       webfont rather than saving a 4K picture of the fallback. Both arms of
-       the then() are the same call: a font that fails to load is still a
-       screenshot worth having. */
+    //wait for the font or it saves with the wrong one
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(save, save);
     else save();
   });
 
-  /* --- buttons --------------------------------------------- */
-  /* A whole planet at once. The ranges are hand-picked rather than the full
-     travel of each slider: the point is that every roll looks like a body
-     somebody might have designed on purpose. Hence lumpiness going high only
-     for rock, and a ringed planet being given a minimum tilt: rings seen
-     exactly edge-on are a single line of glyphs. */
+  //random planet. these ranges always look good
   document.getElementById('randomize').addEventListener('click', function () {
     var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
     var r = function (lo, hi) { return lo + Math.random() * (hi - lo); };
@@ -854,21 +563,18 @@
     if (cfg.rings) {
       slide('ringInner', r(1.15, 1.5));
       slide('ringOuter', cfg.ringInner + r(0.5, 1.4));
-      if (Math.abs(cfg.tilt) < 0.2) slide('tilt', 0.2 + Math.random() * 0.4);  // else edge-on
+      if (Math.abs(cfg.tilt) < 0.2) slide('tilt', 0.2 + Math.random() * 0.4); //or the rings are just a line
     }
     sync(); rebuild();
   });
 
-  /* Set a slider's setting to the slider position nearest `v`, so a rolled
-     planet is one the sliders can show exactly: drag a thumb away and back
-     and the planet comes back with it, digit for digit. */
+  //picks the closest spot the slider can really be at
   function slide(key, v) {
     var c = nodes[key].spec;
     cfg[key] = fromSlider(c, toSlider(c, v));
   }
 
-  /* HSL to hex. Picking a hue keeps every roll bright and saturated; picking
-     three random bytes instead lands on mud about half the time. */
+  //hsl to hex, random rgb looks like mud half the time
   function hsl(h, s, l) {
     h /= 360; s /= 100; l /= 100;
     var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
@@ -888,19 +594,16 @@
     return '#' + hex(f(h + 1 / 3)) + hex(f(h)) + hex(f(h - 1 / 3));
   }
 
-  /* Back to the opening planet, exactly as Cosmos.defaults() describes it. */
+  //back to the first planet
   document.getElementById('reset').addEventListener('click', function () {
     cfg = Cosmos.defaults();
     sync(); rebuild();
   });
 
-  /* --- console hook ----------------------------------------- *
-     Exposed so the renderer can be driven from the console, and so the
-     equivalence test can render a known config without the UI. From devtools:
-
-       __cosmos.set({ texture: 'lava', lumpiness: 0.8 })   apply and redraw
-       __cosmos.frame(1.2)                                 one frame, as text
-       __cosmos.body()                                     what build() made */
+  //for messing with it in the console
+  //__cosmos.set({ texture: 'lava', lumpiness: 0.8 })
+  //__cosmos.frame(1.2) is one frame as text
+  //__cosmos.body() is what build() made
   window.__cosmos = {
     get cfg() { return cfg; },
     set: function (patch) {
@@ -911,22 +614,11 @@
     frame: function (a) { return Cosmos.render(body, a || 0); },
     body: function () { return body; },
     emit: Emit,
-    highlight: highlight          // __cosmos.highlight(src, 'py' | 'js')
+    highlight: highlight //__cosmos.highlight(src, 'py' | 'js')
   };
 
-  /* --- launcher handshake ---------------------------------- *
-     cosmos.py serves this page and shuts down once the page is gone, so
-     closing the tab closes the program. It hears about that from a goodbye
-     sent to /__bye as the page goes away, and stops a few seconds later
-     unless a page says hello again, which is what a reload does. A ping
-     every two seconds while the page is open covers the times no goodbye
-     arrives, a crashed browser say. Opened over file:// there is nothing
-     listening and nothing to tell.
-
-     The first ping decides whether to keep going. This page is also hosted on a
-     plain static server, where /__alive is simply not a route: pinging it every
-     two seconds forever would be a 404 on a loop for every visitor. One probe
-     that quietly gives up costs a single request. */
+  //cosmos.py closes when you close the tab, this is how it knows
+  //asks once and gives up if nothing answers, like on a website
   if (location.protocol === 'http:' || location.protocol === 'https:') {
     var ping = function () {
       return fetch('/__alive', { method: 'POST' })
@@ -937,35 +629,26 @@
       ping().then(function (listening) {
         if (!listening) return;
         setInterval(ping, 2000);
-        /* A beacon is made for exactly this: the browser still sends it
-           after the page itself has gone. */
+        //beacons still send after the page is gone
         window.addEventListener('pagehide', function () {
           if (navigator.sendBeacon) navigator.sendBeacon('/__bye');
         });
       });
-    } catch (e) { /* no fetch: the launcher falls back to its own timeout */ }
+    } catch (e) { /*cosmos.py just times out*/ }
   }
 
-  /* --- resize ----------------------------------------------- */
-
-  /* A resized window is a differently shaped frame, so this is a full rebuild
-     rather than a repaint: the column count follows the panel. Debounced
-     because a drag fires this continuously and a rebuild re-scatters every
-     feature. */
+  //new grid when the window changes, waits until you stop dragging
   var refit;
   window.addEventListener('resize', function () {
     clearTimeout(refit);
     refit = setTimeout(rebuild, 100);
   });
 
-  /* --- go --------------------------------------------------- */
-  sync();      // also starts the loop, since the planet opens spinning
+  //start
+  sync(); //starts it spinning too
   rebuild();
 
-  /* The probe above can run before the webfont has arrived, in which case it
-     describes the fallback and the grid is cut for the wrong glyph. Measure
-     once more when the font settles, and rebuild only if it actually moved,
-     so the common case of a cached font costs nothing. */
+  //the font can load late, measure again when it does
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       var a = measureAspect();

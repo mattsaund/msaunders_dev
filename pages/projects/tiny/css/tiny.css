@@ -1,40 +1,29 @@
-/* The tiny page : black, white, forest green.
+/* css for the tiny page */
 
-   Built like the Crucible page: flat fills and whole pixels. What differs is
-   the accent, the mark, and the terminal under them. */
-
-/* --- webfont ----------------------------------------------- *
-   The file /css/site.css serves, by the same URL, so every page on
-   the site shares one cache entry for it.
-   ============================================================ */
+/* same font as site.css */
 @font-face {
   font-family: "Paper Mono";
   src: url("/fonts/paper-mono.woff2") format("woff2");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
-  size-adjust: 103.1353%;   /* 0.606 em advance up to 0.625: see /css/site.css */
+  size-adjust: 103.1353%; /* 0.606 to 0.625 */
 }
 
-/* --- tokens ------------------------------------------------ */
+/* colors */
 :root {
-  /* Dark already: keeps a phone browser's automatic dark mode from recoloring
-     the page (see /css/site.css). */
+  /* stops chrome from recoloring the page */
   color-scheme: dark;
 
   --bg:     #000000;
   --fg:     #ffffff;
-  --fg-2:   #8c8c8c;   /* the repo link, one step off white */
-  --line:   #1c1c1c;   /* the bar's hairline, barely off black */
-  --line-2: #2e2e2e;   /* the install box, which needs an edge that shows */
+  --fg-2:   #8c8c8c; /* github link */
+  --line:   #1c1c1c; /* line under the top bar */
+  --line-2: #2e2e2e; /* install box border */
 
-  /* A dark, woodsy green, picked against both jobs it does. As the logo's
-     ink on black it holds 4.07:1, enough to read as a mark rather than as
-     background; as the button's fill it carries white text at 5.16:1. The
-     darker candidates looked woodsier but went murky as ink, and the lighter
-     ones pushed white text under 4.5:1. */
+  /* dark green that still works with white text */
   --forest:    #3a7a4c;
-  /* Hover. Lighter, but only as far as white text allows: 4.59:1. */
+  /* hover, any lighter and the white text is hard to read */
   --forest-hi: #3f8352;
 
   --mono: "Paper Mono", ui-monospace, "SF Mono", SFMono-Regular,
@@ -51,17 +40,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* --- top bar ----------------------------------------------- */
-/* The same 40px bar as Crucible's: three items on one vertical center,
-   nothing wraps, and the repo link truncates rather than growing the bar. */
+/* top bar, same as crucible */
 .bar {
   display: flex; align-items: center; flex-wrap: nowrap;
   gap: 12px; height: 40px;
   padding: 0 20px;
   border-bottom: 1px solid var(--line);
 }
-/* The padding gives the arrow a target bigger than the mark; the path strokes
-   in currentColor so the hover moves it with the text. */
+/* padding makes the arrow easier to hit */
 .bar__back {
   display: inline-flex; align-items: center;
   color: var(--fg-2);
@@ -83,12 +69,8 @@ body {
   text-decoration: none;
   letter-spacing: 0; flex: none;
 }
-/* The mark is markup rather than ::before so its tilde can be lifted. */
 .bar__mark { color: var(--forest-hi); }
-/* Paper Mono sets its tilde at hyphen height, under the middle of the slash
-   beside it, so "~/" reads as a tilde that has slipped. Lifted 0.09375 em,
-   1.5px at the 16px of a section label, picked by eye against lifts from 0
-   to 2px. The icons get the same lift (make_icons.py). */
+/* ~ sits low in this font */
 .tilde { position: relative; top: -0.09375em; }
 .bar__name:hover { color: var(--forest-hi); }
 .bar__repo {
@@ -99,31 +81,17 @@ body {
 }
 .bar__repo:hover { color: var(--fg); text-decoration: underline; }
 
-/* --- hero -------------------------------------------------- */
-/* As tall as what is in it, not the window as Crucible's is: the terminal is
-   the rest of this page, and height spare up here only opened a gap between
-   the install line and the terminal, wider the taller the window. */
+/* top of the page */
+/* no set height or there's a big gap above the terminal */
 .hero {
   display: flex; flex-direction: column; align-items: center;
   gap: 36px;
   padding: 40px 28px 16px;
 }
-/* Centered, unlike Crucible's flame, which stands on its title's baseline. A
-   flame has a foot to stand on and a circle does not: set on the baseline it
-   floats high, while the descender of the "y" hangs below it. */
+/* centered, a circle looks off sitting on the text line */
 .hero__unit { display: flex; align-items: center; gap: 28px; }
 
-/* The mark: a disk of glyphs with JetBrains Mono's lowercase t knocked out of
-   it (the site's face when it was cut), built once rather than at runtime. A
-   canvas drew the disk, cut the t at weight 800, and measured how much of
-   each cell stayed inked; full cells are "@" and partial ones step down
-   " .:-=+*#%@" by coverage, which is what rounds the circle instead of
-   leaving it stair-stepped. "@" not "#" for the fill: at this size "#" is an
-   open lattice and the t sank into it.
-
-   5px cells, 3px wide: the face advances 0.625 em, so 4.8px of it sets the
-   3px columns the mark was cut on (5px did, at the 0.6 em the site used
-   before). 24 rows by 40 columns is 120px square. */
+/* the logo, a circle of letters with a t cut out */
 .logo {
   margin: 0;
   font: 400 4.8px/5px var(--mono);
@@ -131,14 +99,10 @@ body {
   white-space: pre;
   user-select: none; -webkit-user-select: none;
 }
-/* The coarser grid for narrow screens, 20 rows by 33. Scaling the 24-row grid
-   down to a smaller mark would take its cells to 4px and then 3px; this one
-   holds 5px at the middle step and only drops to 4px at the smallest. */
+/* smaller one for phones */
 .logo--sm { display: none; }
 
-/* 80px, and 64 and 48 at the steps below, are multiples of 8, so at the
-   face's 0.625 em every column is a whole pixel (50px here). Whole
-   letter-spacing keeps the advance whole, since tracking adds to it. */
+/* multiples of 8 keep the letters on whole pixels */
 .hero__title {
   margin: 0;
   font: 500 80px/80px var(--mono);
@@ -146,13 +110,10 @@ body {
   color: var(--fg);
 }
 
-/* --- button ------------------------------------------------ */
-/* White on the green rather than black: white is 5.16:1 on it, black only
-   4.07:1. Flat fill, square corners, no border. */
+/* download button */
 .btn {
   display: inline-block;
-  /* Crucible's button is a link; here the one that starts tiny is a real
-     <button>, and browsers give those a border of their own. */
+  /* the start button has a border unless you turn it off */
   border: 0;
   background: var(--forest);
   color: #ffffff;
@@ -166,28 +127,17 @@ body {
 .btn:hover { background: var(--forest-hi); }
 .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
-/* --- install line ------------------------------------------ */
-/* The button and the command are one offer, so they share a column of their
-   own and the hero's gap stays between that column and the title above it. */
-/* Full width, so the box below measures itself against the hero rather than
-   against its own command, which is wider than a phone. */
+/* install commands */
 .get { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; }
 
-/* Wide enough that the whole command shows: the longest, FreeBSD's, is 81
-   characters at 8px (see .cmd__text), 648px, plus the padding and the button.
-   Narrower than that it scrolls rather than wraps, since a wrapped shell
-   command reads as two commands. */
+/* fits the longest command, scrolls if it can't */
 .cmd { width: 100%; max-width: 900px; }
 
-/* The marks stand outside the box, in a column of their own, so the boxes
-   keep one left edge whether that column holds one mark or two. */
+/* icons go outside so the boxes line up */
 .cmd__row { display: flex; align-items: center; gap: 14px; }
 .cmd__row + .cmd__row { margin-top: 10px; }
 .cmd__os {
   flex: none;
-  /* Packed against the box, not spread across the column: the Windows row
-     carries one mark where the row above it carries two, and left-aligned
-     that one sat a mark's width out from the box it belongs to. */
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   width: 52px;
   color: var(--fg-2);
@@ -203,7 +153,6 @@ body {
   flex: 1; min-width: 0;
   display: flex; align-items: stretch;
   border: 1px solid var(--line-2);
-  /* A shade off the page, so the box reads as a panel and not as a hole. */
   background: #0a0a0a;
 }
 .cmd__text {
@@ -211,23 +160,16 @@ body {
   overflow-x: auto;
   white-space: pre;
   padding: 14px 16px;
-  /* 12.8, not 13: at the face's 0.625 em that is 8px a character, every
-     column on a whole pixel. */
+  /* 12.8 makes every letter 8px wide */
   font: 400 12.8px/20px var(--mono);
   color: var(--fg);
-  /* Only ever seen on a narrow window, where the command runs past the box.
-     Thin, because the box is one line tall and a full-width bar would take a
-     third of it. */
+  /* thin or it covers half the box */
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
 }
-/* A row with no command yet, the AUR package until it is published: the box
-   keeps its place in the column, and the words in it are gray, so they do not
-   read as a command to copy. */
+/* gray for ones that aren't out yet */
 .cmd__text--soon { color: var(--fg-2); }
-/* White until it is used, then the accent fill. The accent as text would be
-   under 4.5:1 at this size; as a fill behind white it is the same pairing the
-   download button already uses. */
+/* white, turns green when you use it */
 .cmd__copy {
   flex: none;
   border: 0; border-left: 1px solid var(--line-2);
@@ -239,16 +181,13 @@ body {
   padding: 14px 18px;
   cursor: pointer;
   transition: background-color .15s, color .15s;
-  /* "Copy" and what replaces it are different lengths; a fixed width keeps
-     the box from twitching when the label swaps. 116 holds the longest, "SELECT
-     IT", at 113.5. */
+  /* fits "select it" so it doesn't change size */
   min-width: 116px;
 }
 .cmd__copy:hover,
 .cmd__copy.is-said { background: var(--forest); color: #ffffff; }
 .cmd__copy:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
-/* Holds its line whether or not it has anything to say, so confirming the
-   copy does not shift the page under the pointer. */
+/* keeps its space when it's empty */
 .cmd__note {
   margin: 8px 0 0; min-height: 16px;
   font: 400 12px/16px var(--mono);
@@ -256,10 +195,7 @@ body {
   text-align: center;
 }
 
-/* The installed sizes, in the row the status line keeps empty: pulled up over
-   it rather than given a row of their own, so nothing moves for them. They
-   step aside while the status line is saying "copied". Where they wrap, as on
-   a phone, the lines after the first push the page down like any text. */
+/* sits where the status line goes, hides when that says something */
 .cmd__sizes {
   margin: -16px 0 0;
   font: 400 12px/16px var(--mono);
@@ -269,14 +205,12 @@ body {
 }
 .cmd__note:not(:empty) + .cmd__sizes { visibility: hidden; }
 
-/* --- responsive steps -------------------------------------- *
-   Whole pixels per step, the same way the main site handles its scale.
-   ============================================================ */
+/* smaller windows */
 @media (max-width: 860px) {
   .hero__unit { gap: 20px; }
   .hero__title { font-size: 64px; line-height: 64px; }
   .logo--lg { display: none; }
-  .logo--sm { display: block; }        /* 20 rows of 5px: 100px */
+  .logo--sm { display: block; } /* 100px tall */
 }
 
 @media (max-width: 560px) {
@@ -285,31 +219,23 @@ body {
   .cmd__row { gap: 10px; }
   .cmd__os { width: 40px; gap: 8px; }
   .cmd__os svg { width: 16px; height: 16px; }
-  /* 11.2 for 7px columns, the phone's step down from 12.8's 8. */
+  /* 7px letters */
   .cmd__text { font-size: 11.2px; padding: 12px 12px; }
-  .cmd__copy { font-size: 11px; padding: 12px 12px; min-width: 96px; }   /* "SELECT IT" is 95.9 */
-  /* 7.2px columns, which keep the sizes to three lines down to a 360px phone.
-     Narrower, a fourth line pushes the page down rather than overlapping. */
+  .cmd__copy { font-size: 11px; padding: 12px 12px; min-width: 96px; } /* fits "select it" */
+  /* keeps the sizes to three lines on phones */
   .cmd__sizes { font-size: 11.52px; }
   .bar { padding: 0 14px; }
-  /* 16px between the sizes' last line and the terminal, as on a desktop. */
   .hero { gap: 24px; padding: 28px 20px 16px; }
   .hero__unit { gap: 14px; }
   .hero__title { font-size: 48px; line-height: 48px; letter-spacing: -1px; }
-  /* 4px: 80px tall, the same ratio to the title as Crucible's flame here. The
-     glyphs read as texture at this size, but the t is carried by which cells
-     are blank, and that survives. */
-  .logo--sm { font-size: 3.84px; line-height: 4px; }   /* 2.4px columns, as before */
+  /* 80px tall */
+  .logo--sm { font-size: 3.84px; line-height: 4px; }
 }
 
-/* --- try it ------------------------------------------------ */
-/* The terminal draws in the page's Paper Mono, declared at the top of this
-   file: app/term.js waits for it before drawing, and draws the box lines and
-   the few marks tiny uses that the face lacks itself. */
+/* the demo */
 
 .try { padding: 0 28px 48px; }
-/* app/term.js sets its width to exactly the grid plus the box around it, so
-   the screen and the buttons under it share one left edge. */
+/* term.js sets the width */
 .try__inner { max-width: 100%; margin: 0 auto; }
 
 .term {
@@ -320,14 +246,13 @@ body {
   outline: none;
 }
 .term.is-focused { border-color: var(--forest); }
-/* Read out with the terminal (its aria-describedby), shown to nobody. */
+/* only for screen readers */
 .term__hint {
   position: absolute; width: 1px; height: 1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
-/* Until it runs, the screen holds tiny's opening frame, dimmed. It is the same
-   frame the program draws first, so starting it only has to lift the dimming. */
+/* dimmed until it starts */
 .term__screen {
   display: block;
   transition: filter .5s ease, opacity .5s ease;
@@ -337,7 +262,7 @@ body {
   opacity: .4;
 }
 
-/* The start button, over the dimmed frame, faded out once the program runs. */
+/* start button */
 .term__cover {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
@@ -353,8 +278,7 @@ body {
 }
 .term__start:disabled { background: var(--line); color: var(--fg-2); cursor: default; }
 
-/* The buttons under the screen: tiny's windows at the left edge, and at the
-   right its keys that the browser keeps, until a line cannot hold both. */
+/* buttons under the screen */
 .term__buttons {
   display: flex; flex-wrap: wrap; justify-content: space-between;
   gap: 8px; margin-top: 12px;
@@ -376,9 +300,7 @@ body {
   border-color: var(--forest);
 }
 .term__win:focus-visible, .term__key:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-/* The key the button stands in for, in white ahead of what it does. Not the
-   logo's green: on the button that is 4.2:1, short of what text this size
-   needs. */
+/* the key it's for */
 .term__key kbd { font: inherit; color: var(--fg); margin-right: 4px; }
 
 @media (max-width: 560px) {

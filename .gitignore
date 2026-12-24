@@ -1,16 +1,15 @@
-# Everything tracked here is deployed, so nothing local belongs in it.
+#everything in here gets deployed, keep local stuff out
 
-# The tiny clone. It is github.com/mattsaund/tiny with its own git history,
-# built locally into pages/projects/tiny/app/. Only that output ships.
+#clone of the tiny repo, only what it builds into app/ gets deployed
 pages/projects/tiny/web/
 
-# Toolchains the build scripts install for themselves
+#build script installs
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 
-# Editors and OS
+#editor and OS junk
 .vscode/
 .idea/
 *.swp
@@ -20,7 +19,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Local scratch: previews, logs, notes I do not want published
+#stuff I don't want published
 *.log
 .env
 scratch/

@@ -1,48 +1,35 @@
-/* The Crucible page : black, orange, white.
+/* css for the crucible page */
 
-   Flat color only, no translucency, and every box, gap and line a whole number
-   of pixels, the same rule the main stylesheet follows. Font sizes are the
-   exception where a fraction is what lands a column on a whole pixel (5.76,
-   12.8). That is a rule about the source: centering in a container of odd
-   width still lands on a half pixel. */
-
-/* The same font file /css/site.css serves, by the same URL, so the two pages
-   share one cache entry. */
+/* same font as site.css */
 @font-face {
   font-family: "Paper Mono";
   src: url("/fonts/paper-mono.woff2") format("woff2");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
-  size-adjust: 103.1353%;   /* 0.606 em advance up to 0.625: see /css/site.css */
+  size-adjust: 103.1353%; /* 0.606 to 0.625 */
 }
 
-/* --- tokens ------------------------------------------------ */
+/* colors */
 :root {
-  /* Dark already: keeps a phone browser's automatic dark mode from recoloring
-     the page (see /css/site.css). */
+  /* stops chrome from recoloring the page */
   color-scheme: dark;
 
   --bg:     #000000;
   --fg:     #ffffff;
-  /* The one step off white, for the repo link. It has to sit under the
-     wordmark rather than beside it, or the bar reads as two titles. */
+  /* github link */
   --fg-2:   #8c8c8c;
-  /* Two steps under that: the numbers of the parts not chosen in the tour,
-     present but not competing with the one that is. */
+  /* numbers on the tabs you didn't pick */
   --fg-3:   #5c5c5c;
-  --line:   #1c1c1c;   /* the bar's hairline, barely off black */
-  --line-2: #2e2e2e;   /* the install box, which needs an edge that shows */
-  /* A shade off the page, so a box reads as a panel and not as a hole. */
+  --line:   #1c1c1c; /* line under the top bar */
+  --line-2: #2e2e2e; /* install box border */
+  /* boxes */
   --panel:  #0a0a0a;
 
   --flame:  #ff6a00;
-  /* Hover only. A lighter orange rather than a translucent one, so the
-     button stays a flat fill in both states. */
+  /* hover */
   --flame-hi: #ff8a33;
-  /* The flame's core (js/flame.js), yellow, as the heart of a fire burns
-     hotter than its edges. Fully saturated: a lighter color with any blue in
-     it reads as tan in glyphs this small. */
+  /* yellow middle of the flame */
   --flame-core: #ffa000;
 
   --mono: "Paper Mono", ui-monospace, "SF Mono", SFMono-Regular,
@@ -53,9 +40,7 @@
 
 body {
   margin: 0;
-  /* A column, so .hero can take every pixel the bar leaves rather than
-     being told the bar's height in a number that would then have to be
-     kept in step with it. */
+  /* keeps the footer at the bottom */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -65,21 +50,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* --- top bar ----------------------------------------------- */
-/* Centered, not baseline aligned: the back control is a glyph on its own and
-   sitting it on the title's baseline left it visibly low against the two runs
-   of text beside it. Nothing wraps, so the bar keeps one height; the repo link
-   truncates instead. */
+/* top bar */
 .bar {
   display: flex; align-items: center; flex-wrap: nowrap;
   gap: 12px; height: 40px;
   padding: 0 20px;
   border-bottom: 1px solid var(--line);
 }
-/* Back to the site. No box: the padding is there to give it a target bigger
-   than the mark, not to draw anything. The arrow is a path rather than a
-   character, so it does not depend on the font carrying one, and it strokes
-   in currentColor so the hover below moves it with the rest. */
+/* padding makes the arrow easier to hit */
 .bar__back {
   display: inline-flex; align-items: center;
   color: var(--fg-2);
@@ -101,12 +79,8 @@ body {
   text-decoration: none;
   letter-spacing: 0; flex: none;
 }
-/* The mark is markup rather than ::before so its tilde can be lifted. */
 .bar__mark { color: var(--flame); }
-/* Paper Mono sets its tilde at hyphen height, under the middle of the slash
-   beside it, so "~/" reads as a tilde that has slipped. Lifted 0.09375 em,
-   1.5px at the 16px of a section label, picked by eye against lifts from 0
-   to 2px. The icons get the same lift (make_icons.py). */
+/* ~ sits low in this font */
 .tilde { position: relative; top: -0.09375em; }
 .bar__name:hover { color: var(--flame); }
 .bar__repo {
@@ -117,9 +91,7 @@ body {
 }
 .bar__repo:hover { color: var(--fg); text-decoration: underline; }
 
-/* --- hero -------------------------------------------------- */
-/* As tall as what it holds and no taller, so the tour under it fits on the
-   same screen. */
+/* top of the page */
 .hero {
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
@@ -127,24 +99,10 @@ body {
   padding: 24px 28px 8px;
 }
 .hero__head { display: flex; flex-direction: column; align-items: center; gap: 24px; }
-/* Bottom aligned, not centered: the flame stands on the title's baseline and
-   grows up from there. The line box carries room for descenders that
-   "Crucible" has none of, so the flame's bottom margin takes that back. */
+/* flame sits on the same line as the letters */
 .hero__unit { display: flex; align-items: flex-end; gap: 28px; }
 
-/* 20 rows of a 6px cell is 120px, half again the title it stands beside, and
-   it rises out of the top of the heading rather than sinking past the bottom.
-   20 rather than 16: at 16 the taper down the left wing collapsed into three
-   rows and read as a wall.
-
-   The margin is the leading below the title's baseline less the same fraction
-   of a cell that the bottom glyph sits above its own cell edge. Rounded up, so
-   the foot lands just above the letters rather than just below.
-
-   5.76px rather than 6: the face advances 0.625 em, and 5.76 of it is the
-   3.6px column the flame was resampled for (at the 0.6 em the site used
-   before), so the cells and the glyphs in them are what they were. The steps
-   below do the same: 4.8 for 5, 3.84 for 4. */
+/* flame, 20 rows at 6px. any fewer and it loses its shape */
 .flame {
   margin: 0 0 10px;
   font: 400 5.76px/6px var(--mono);
@@ -154,17 +112,13 @@ body {
 }
 .flame__core { color: var(--flame-core); }
 
-/* 80px, and 64 and 48 at the steps below, are multiples of 8, so at the
-   face's 0.625 em every column is a whole pixel (50px here). Whole
-   letter-spacing keeps the advance whole too, since tracking adds to it. */
+/* multiples of 8 keep the letters on whole pixels */
 .hero__title {
   margin: 0;
   font: 500 80px/80px var(--mono);
   letter-spacing: -2px;
   color: var(--fg);
 }
-/* 19.2px for 12px columns. A step off white: it is said under the title, not
-   beside it. */
 .hero__line {
   margin: 0;
   font: 400 19.2px/28px var(--mono);
@@ -172,14 +126,7 @@ body {
   text-align: center;
 }
 
-/* --- downloads --------------------------------------------- */
-/* One per platform, the same width each so the row reads as one choice of
-   three. An orange outline and orange words until pointed at, then the solid
-   block with black on it. Black, not white: white on this orange is 2.9:1 and
-   fails at any size, while black is 7.3:1. Three solid blocks side by side
-   shouted; one outline each keeps the orange without the weight. */
-/* Four in a row are 740px. Narrower than that, two and two (see the 820px
-   step) rather than three and one. */
+/* download buttons, black on hover since white is hard to read on orange */
 .dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .dl__btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -198,30 +145,17 @@ body {
 .dl__btn:hover { background: var(--flame); color: #000000; }
 .dl__btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
-/* --- install line ------------------------------------------ */
-/* The button and the command are one offer, so they share a column of their
-   own and the hero's gap stays between that column and the title above it. */
-/* Full width, so the box below measures itself against the hero rather than
-   against its own command, which is wider than a phone. */
+/* install commands */
 .get { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; }
 
-/* Wide enough that the whole command shows: the longer of the two is 86
-   characters at 8px (see .cmd__text), 688px, plus the padding, the button and
-   both borders, 838px, and the box is this less the marks' 66. At 900 it came
-   out 4px short and carried a scrollbar at every width. Narrower than that it
-   scrolls rather than wraps, since a wrapped shell command reads as two
-   commands. */
+/* fits the longest command, scrolls if it can't */
 .cmd { width: 100%; max-width: 920px; }
 
-/* The marks stand outside the box, in a column of their own, so the two boxes
-   keep one left edge whether that column holds one mark or two. */
+/* icons go outside so the boxes line up */
 .cmd__row { display: flex; align-items: center; gap: 14px; }
 .cmd__row + .cmd__row { margin-top: 10px; }
 .cmd__os {
   flex: none;
-  /* Packed against the box, not spread across the column: the Windows row
-     carries one mark where the row above it carries two, and left-aligned
-     that one sat a mark's width out from the box it belongs to. */
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   width: 52px;
   color: var(--fg-2);
@@ -244,18 +178,14 @@ body {
   overflow-x: auto;
   white-space: pre;
   padding: 14px 16px;
-  /* 12.8, not 13: at the face's 0.625 em that is 8px a character, every
-     column on a whole pixel. */
+  /* 12.8 makes every letter 8px wide */
   font: 400 12.8px/20px var(--mono);
   color: var(--fg);
-  /* Only ever seen on a narrow window, where the command runs past the box.
-     Thin, because the box is one line tall and a full-width bar would take a
-     third of it. */
+  /* thin or it covers half the box */
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
 }
-/* White until it is used, then the accent fill behind black: the same pairing
-   the download button already uses. */
+/* white, turns orange when you use it */
 .cmd__copy {
   flex: none;
   border: 0; border-left: 1px solid var(--line-2);
@@ -267,16 +197,13 @@ body {
   padding: 14px 18px;
   cursor: pointer;
   transition: background-color .15s, color .15s;
-  /* "Copy" and what replaces it are different lengths; a fixed width keeps
-     the box from twitching when the label swaps. 116 holds the longest, "SELECT
-     IT", at 113.5. */
+  /* fits "select it" so it doesn't change size */
   min-width: 116px;
 }
 .cmd__copy:hover,
 .cmd__copy.is-said { background: var(--flame); color: #000000; }
 .cmd__copy:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
-/* Holds its line whether or not it has anything to say, so confirming the
-   copy does not shift the page under the pointer. */
+/* keeps its space when it's empty */
 .cmd__note {
   margin: 8px 0 0; min-height: 16px;
   font: 400 12px/16px var(--mono);
@@ -284,23 +211,17 @@ body {
   text-align: center;
 }
 
-/* --- the section under the hero ---------------------------- */
-/* 1440px so the pictures are big enough to read the program in, straight
-   under the install lines. */
+/* screenshots */
 .tour {
   width: 100%; max-width: 1440px;
   margin: 0 auto;
   padding-left: 28px; padding-right: 28px;
 }
 
-/* --- the tour ---------------------------------------------- */
-/* A row of names, the chosen one's picture under them at the width of the
-   column, and what it does under that. The radios sit in the markup before
-   both, which is what lets the stylesheet pick a picture from them. */
+/* radio buttons pick the picture, no js */
 .tour { padding-bottom: 112px; }
 
-/* Out of sight, not out of reach: a radio that is display:none cannot be
-   focused, and the arrow keys are half of why these are radios. */
+/* hidden but the keyboard can still get to it */
 .tour__pick {
   position: absolute;
   width: 1px; height: 1px;
@@ -309,14 +230,7 @@ body {
   white-space: nowrap;
 }
 
-/* Over a hairline, as the bar's tabs sit over theirs: the chosen name's
-   orange replaces the grey under it rather than standing beside it.
-
-   All seven on one row where they fit, and otherwise in rows as even as
-   seven allow, each centered: four over three, and on a phone three, two and
-   two. Left to wrap where it liked, the row put 07 alone on a row of its
-   own. The breaks are the box's ::before and ::after, a row wide and no
-   height, put between the names by order (see the steps at the end). */
+/* tabs. before and after are the line breaks on smaller windows */
 .tour__tabs {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0 36px;
   border-bottom: 1px solid var(--line-2);
@@ -336,12 +250,8 @@ body {
 .tour__n { font: 500 12.8px/24px var(--mono); color: var(--fg-3); transition: color .15s; }
 
 .tour__shot { display: none; margin: 0; }
-/* 1400 by 883, the pictures' own size, so the space they take is known
-   before they arrive and nothing under them jumps when they do. What shows
-   until one arrives is its description, small and dim. */
-/* As wide as the column, unless that makes it taller than what the window
-   has left under the hero and the names: then as tall as that, so the whole
-   page is on one 16:9 screen, but never under 360px. */
+/* set size so nothing jumps when they load */
+/* shrinks to fit the window but not under 360px */
 .tour__shot img {
   display: block; width: auto; height: auto;
   max-width: 100%; max-height: max(360px, calc(100svh - 600px));
@@ -381,7 +291,7 @@ body {
 #tour-bench:checked   ~ .tour__tabs .tour__tab--bench   .tour__n,
 #tour-serve:checked   ~ .tour__tabs .tour__tab--serve   .tour__n { color: var(--flame); }
 
-/* The radio has the focus, its name shows it. */
+/* shows which tab the keyboard is on */
 #tour-ask:focus-visible     ~ .tour__tabs .tour__tab--ask,
 #tour-preview:focus-visible ~ .tour__tabs .tour__tab--preview,
 #tour-experts:focus-visible ~ .tour__tabs .tour__tab--experts,
@@ -390,7 +300,7 @@ body {
 #tour-bench:focus-visible   ~ .tour__tabs .tour__tab--bench,
 #tour-serve:focus-visible   ~ .tour__tabs .tour__tab--serve { outline: 2px solid var(--fg); outline-offset: 2px; }
 
-/* --- foot -------------------------------------------------- */
+/* footer */
 .foot {
   display: flex; justify-content: space-between; align-items: center;
   flex-wrap: wrap; gap: 8px 20px;
@@ -402,20 +312,15 @@ body {
 .foot a { color: var(--fg-2); text-decoration: none; }
 .foot a:hover { color: var(--fg); text-decoration: underline; }
 
-/* --- responsive steps -------------------------------------- *
-   Whole pixels per step, the same way the main site handles its scale.
-   ============================================================ */
-/* The seven names are 859px in a row, which fits any window wider than 960
-   with room for a scrollbar. Narrower, four over three, 32 apart rather than
-   36 so the four on top (481px) fit the narrowest window of this step, 561
-   less a scrollbar. */
+/* smaller windows */
+/* tabs go 4 and 3 */
 @media (max-width: 960px) {
   .tour__tabs { gap: 0 32px; }
   .tour__tabs::after { content: ""; flex-basis: 100%; order: 1; }
   .tour__tab:nth-child(n+5) { order: 2; }
 }
 
-/* Two of the 176px buttons fit in 400 and three do not. */
+/* buttons go 2 and 2 */
 @media (max-width: 820px) {
   .dl { max-width: 400px; }
 }
@@ -432,15 +337,13 @@ body {
   .cmd__row { gap: 10px; }
   .cmd__os { width: 40px; gap: 8px; }
   .cmd__os svg { width: 16px; height: 16px; }
-  /* 11.2 for 7px columns, the phone's step down from 12.8's 8. */
+  /* 7px letters */
   .cmd__text { font-size: 11.2px; padding: 12px 12px; }
-  .cmd__copy { font-size: 11px; padding: 12px 12px; min-width: 96px; }   /* "SELECT IT" is 95.9 */
+  .cmd__copy { font-size: 11px; padding: 12px 12px; min-width: 96px; } /* fits "select it" */
   .bar { padding: 0 14px; }
   .hero { gap: 32px; padding: 48px 20px 40px; }
   .hero__head { gap: 16px; }
   .hero__line { font-size: 16px; line-height: 24px; }
-  /* Two to a row, sharing it. 130px holds the widest label, WINDOWS (122),
-     and two of them fit a phone 320 wide. */
   .dl { gap: 10px; }
   .dl__btn { min-width: 0; flex: 1 1 130px; padding: 13px 14px; font-size: 13px; }
   .tour { padding-left: 20px; padding-right: 20px; padding-bottom: 80px; }
@@ -449,15 +352,11 @@ body {
   .tour__line { font-size: 14px; line-height: 22px; }
   .hero__unit { gap: 14px; }
   .hero__title { font-size: 48px; line-height: 48px; letter-spacing: -1px; }
-  /* 4px, which at 20 rows is 80px, the height the 16-row flame had here at
-     5px. That is about the smallest cell whose glyphs still render: they read
-     as texture rather than characters, but the shape holds. */
+  /* any smaller and you can't make out the flame */
   .flame { font-size: 3.84px; line-height: 4px; margin-bottom: 6px; }
 }
 
-/* Four names at the phone's size are 382px with their gaps, wider than most
-   phones' column, so three, two and two. 16 apart, which fits the top three
-   on a phone 320 wide. */
+/* tabs go 3, 2 and 2 */
 @media (max-width: 460px) {
   .tour__tabs { gap: 0 16px; }
   .tour__tabs::before { content: ""; flex-basis: 100%; order: 1; }

@@ -3,23 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Keeps Firefox's Night Mode (Dark Reader) from recoloring a page that is
-     dark already; see the same line in /index.html. -->
+<!-- stops dark reader from recoloring the page -->
 <meta name="darkreader-lock">
 <title>tiny</title>
 <link rel="canonical" href="https://msaunders.dev/tiny/">
 <meta name="description" content="An extremely lightweight terminal-based IDE, text editor, and file browser with git, a terminal and plugin support.">
 <link rel="icon" href="/files/images/favicon.svg?v=fabe8c0c" type="image/svg+xml">
 <link rel="icon" href="/files/images/favicon.png?v=0f31fbf3" sizes="any">
-<!-- Same self-hosted face as the rest of the site, so a visitor arriving from
-     msaunders.dev already has it cached. -->
+<!-- load the font early -->
 <link rel="preload" href="/fonts/paper-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tiny/css/tiny.css?v=16a09475">
+<link rel="stylesheet" href="/tiny/css/tiny.css?v=2a02edb6">
 </head>
 <body>
 
-<!-- Top bar: a back control, the wordmark, and a link to the repo, the same
-     as the bars over Crucible and the cosmos.js tool. -->
+<!-- top bar -->
 <header class="bar">
   <a class="bar__back" href="/" aria-label="Back to msaunders.dev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg></a>
   <a class="bar__name" href="/"><span class="bar__mark"><span class="tilde">~</span>/</span>tiny</a>
@@ -28,13 +25,9 @@
 </header>
 
 <main class="hero">
-  <!-- The mark and the title read as one unit, so they share a row and the
-       button sits under the pair. -->
+  <!-- logo and title -->
   <div class="hero__unit">
-    <!-- The mark, as plain text: a disk of glyphs with JetBrains Mono's
-         lowercase t knocked out of it. Two grids, one per screen size, swapped
-         in the stylesheet; how they were made is written up there. Decorative,
-         so hidden from screen readers. -->
+    <!-- logo is just text, there's a big one and a small one for phones -->
     <pre class="logo logo--lg" aria-hidden="true">              :-++****++-:              
           :+#@@@@@@@@@@@@@@#+:          
         =%@@@@@@@@@@@@@@@@@@@@%=        
@@ -82,23 +75,12 @@
     <h1 class="hero__title">tiny</h1>
   </div>
 
-  <!-- Download, and under it the same installs the repo's README gives (the
-       one-line installers, and the AUR for Arch once it can be published),
-       for people who would rather stay in the terminal. The commands are in
-       the markup, not the script, so they are still readable and selectable
-       with scripting off. -->
+  <!-- download button and install commands, same as the readme -->
   <div class="get">
     <a class="btn" href="https://github.com/mattsaund/tiny"
        target="_blank" rel="noopener">Download on GitHub</a>
 
-    <!-- The platform marks are the Simple Icons outlines (CC0), inline rather
-         than fetched: seven files for seven 18px glyphs is seven round trips,
-         and inline they take the color from the stylesheet. Two are cut down
-         to what 18px can show: OpenBSD's fish is filled in, and NetBSD's flag
-         goes without the name across its pole.
-
-         Each line uses what its system comes with, as in the README: curl, or
-         the BSDs' own fetch and ftp. -->
+    <!-- icons are from simple icons (CC0), openbsd and netbsd are simplified so they show up this small -->
     <div class="cmd">
       <p class="cmd__label">Or use this command in terminal</p>
 
@@ -120,7 +102,7 @@
         <div class="cmd__os" aria-hidden="true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.682 2.406c-.001-.149-.097-.187-.24-.189h-.25v.659h.108v-.282h.102l.17.282h.122l-.184-.29c.102-.012.175-.065.172-.18zm-.382.096v-.193h.13c.06-.002.145.011.143.089.005.09-.08.107-.153.103h-.12zM21.851 1.49c1.172 1.171-2.077 6.319-2.626 6.869-.549.548-1.944.044-3.115-1.128-1.172-1.171-1.676-2.566-1.127-3.115.549-.55 5.697-3.798 6.868-2.626zM1.652 6.61C.626 4.818-.544 2.215.276 1.395c.81-.81 3.355.319 5.144 1.334A11.003 11.003 0 0 0 1.652 6.61zm18.95.418a10.584 10.584 0 0 1 1.368 5.218c0 5.874-4.762 10.636-10.637 10.636C5.459 22.882.697 18.12.697 12.246.697 6.371 5.459 1.61 11.333 1.61c1.771 0 3.441.433 4.909 1.199-.361.201-.69.398-.969.574-.428-.077-.778-.017-.998.202-.402.402-.269 1.245.263 2.2.273.539.701 1.124 1.25 1.674.103.104.208.202.315.297 1.519 1.446 3.205 2.111 3.829 1.486.267-.267.297-.728.132-1.287.167-.27.35-.584.538-.927zm2.814-5.088c-.322 0-.584.266-.584.595s.261.595.584.595c.323 0 .584-.266.584-.595s-.261-.595-.584-.595zm0 1.087c-.252 0-.457-.22-.457-.492s.204-.492.457-.492c.252 0 .457.22.457.492s-.204.492-.457.492z"/></svg>
         </div>
-        <!-- DragonFly BSD's line as well, which Simple Icons has no mark for. -->
+        <!-- dragonfly uses this one too but there's no icon for it -->
         <div class="cmd__box">
           <code class="cmd__text" id="install-freebsd">fetch -qo - https://raw.githubusercontent.com/mattsaund/tiny/main/install.sh | sh</code>
           <button class="cmd__copy" type="button" data-copy="install-freebsd"
@@ -161,27 +143,21 @@
         <div class="cmd__os" aria-hidden="true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.39.605C10.376 3.092 9.764 4.72 8.635 7.132c.693.734 1.543 1.589 2.923 2.554-1.484-.61-2.496-1.224-3.252-1.86C6.86 10.842 4.596 15.138 0 23.395c3.612-2.085 6.412-3.37 9.021-3.862a6.61 6.61 0 01-.171-1.547l.003-.115c.058-2.315 1.261-4.095 2.687-3.973 1.426.12 2.534 2.096 2.478 4.409a6.52 6.52 0 01-.146 1.243c2.58.505 5.352 1.787 8.914 3.844-.702-1.293-1.33-2.459-1.929-3.57-.943-.73-1.926-1.682-3.933-2.713 1.38.359 2.367.772 3.137 1.234-6.09-11.334-6.582-12.84-8.67-17.74zM22.898 21.36v-.623h-.234v-.084h.562v.084h-.234v.623h.331v-.707h.142l.167.5.034.107a2.26 2.26 0 01.038-.114l.17-.493H24v.707h-.091v-.593l-.206.593h-.084l-.205-.602v.602h-.091"/></svg>
         </div>
-        <!-- The AUR package waits on an AUR account, which nobody can make
-             yet. Until then the row says so, as the README does, with
-             nothing to copy. Published, it gets its command back:
-             <code class="cmd__text" id="install-arch">yay -S tiny-ide-bin</code>
-             and a .cmd__copy button with data-copy="install-arch". -->
+        <!-- not on the AUR yet. when it is put this back with a copy button (data-copy="install-arch")
+             <code class="cmd__text" id="install-arch">yay -S tiny-ide-bin</code> -->
         <div class="cmd__box">
           <span class="cmd__text cmd__text--soon">AUR Package Coming Soon</span>
         </div>
       </div>
 
       <p class="cmd__note" id="cmd-note" role="status" aria-live="polite"></p>
-      <!-- Laid over the status line's row rather than given one, so nothing
-           moves for it; see .cmd__sizes. From tiny's README, for 0.9.6. -->
-      <p class="cmd__sizes">Installed size: macOS 4.90 to 5.46 MB, Linux 4.86 to 5.89 MB, Windows 5.11 to 5.78 MB, BSD 4.96 to 6.06 MB, Android 4.98 MB</p>
+      <!-- sizes from the readme, 0.9.8 -->
+      <p class="cmd__sizes">Installed size: macOS 4.88 to 5.44 MB, Linux 4.85 to 5.86 MB, Windows 5.11 to 5.78 MB, BSD 4.94 to 6.02 MB, Android 4.96 MB</p>
     </div>
   </div>
 </main>
 
-<!-- tiny itself, running in the page. The program is compiled to WebAssembly
-     and app/term.js gives it the filesystem, keyboard and screen a terminal
-     would. The program itself is only fetched once its button is pressed. -->
+<!-- tiny running in the page, app/term.js runs it. doesn't download until you press the button -->
 <section class="try" aria-label="Try tiny">
   <div class="try__inner">
     <div class="term" id="term" tabindex="0" role="application"
@@ -195,9 +171,7 @@
         <noscript><p class="term__status">tiny needs JavaScript to run here.</p></noscript>
       </div>
     </div>
-    <!-- As buttons: tiny's two windows (Source Control is its Ctrl+G, which
-         works here too), and its Ctrl+T and Ctrl+W, which a browser keeps
-         for its tabs. -->
+    <!-- the browser takes ctrl+t and ctrl+w so those get buttons -->
     <div class="term__buttons">
       <div class="term__windows" role="group" aria-label="tiny's windows">
         <button class="term__win" type="button" data-window="0" aria-pressed="true">Editor</button>
@@ -211,7 +185,7 @@
   </div>
 </section>
 
-<script type="module" src="/tiny/app/term.js?v=3955e707"></script>
-<script src="/js/install.js?v=c18a5198" defer></script>
+<script type="module" src="/tiny/app/term.js?v=7c748da1"></script>
+<script src="/js/install.js?v=184eeca2" defer></script>
 </body>
 </html>

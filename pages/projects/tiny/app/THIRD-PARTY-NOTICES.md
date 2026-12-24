@@ -1,32 +1,28 @@
 This copy ships with the browser build of tiny at msaunders.dev/tiny/, built
-from tiny 6791c9e for WebAssembly. Below this note is tiny's own notices
+from tiny e5dc610 for WebAssembly. Below this note is tiny's own notices
 file, unchanged. The browser build carries every crate it lists except any
 named here, and it does not carry Lua, which it leaves out along with
 plugins. The syntax definitions' acknowledgments are in
 SYNTAX-ACKNOWLEDGMENTS.md beside this file.
 
-Not in the browser build: autocfg 1.5.1, bit-set 0.5.3, bit-vec 0.6.3,
-bitflags 1.3.2, bstr 1.13.1, cc 1.4.4, cfg_aliases 0.1.1, cfg_aliases 0.2.2,
+Not in the browser build: autocfg 1.5.2, bstr 1.14.0, cc 1.15.0,
 convert_case 0.10.0, crossterm_winapi 0.9.1, darling 0.24.1,
 darling_core 0.24.1, darling_macro 0.24.1, derive_more 2.1.1,
-derive_more-impl 2.1.1, document-features 0.2.12, downcast-rs 1.2.1,
-errno 0.3.14, fancy-regex 0.11.0, filedescriptor 0.8.3,
-find-msvc-tools 0.1.11, heck 0.5.0, ident_case 1.0.1, indexmap 2.14.0,
-indoc 2.0.7, instability 0.3.13, lazy_static 1.5.0, libc 0.2.189,
-linux-raw-sys 0.12.1, litrs 1.0.0, lock_api 0.4.14, log 0.4.34,
-lua-src 551.0.2, luajit-src 210.7.4+c6ffc14, mio 1.2.2, mlua 0.12.1,
-mlua-sys 0.12.0, nix 0.28.0, nix 0.29.0, num-traits 0.2.19,
-num_threads 0.1.7, parking_lot 0.12.5, parking_lot_core 0.9.12,
-pkg-config 0.3.34, portable-pty 0.9.0, proc-macro2 1.0.107, quote 1.0.47,
-ratatui-crossterm 0.1.2, rustc-hash 2.1.3, rustc_version 0.4.1,
-rustix 1.1.4, rustversion 1.0.23, scopeguard 1.2.0, semver 1.0.28,
-serde_derive 1.0.229, serde_json 1.0.151, serial2 0.2.38,
-shared_library 0.1.9, shell-words 1.1.1, shlex 2.0.1, signal-hook 0.3.18,
-signal-hook-mio 0.2.5, signal-hook-registry 1.4.8, smallvec 1.15.2,
-strsim 0.11.1, strum_macros 0.28.0, syn 1.0.109, syn 2.0.119, syn 3.0.4,
-thiserror 1.0.69, thiserror-impl 1.0.69, thiserror-impl 2.0.20,
-unicode-ident 1.0.24, which 8.0.6, winapi 0.3.9, winapi-util 0.1.11,
-windows-link 0.2.1, windows-sys 0.61.2, winreg 0.10.1, zmij 1.0.23.
+derive_more-impl 2.1.1, document-features 0.2.12, errno 0.3.15,
+filedescriptor 0.8.3, find-msvc-tools 0.1.18, heck 0.5.0, ident_case 1.0.1,
+indoc 2.0.9, instability 0.3.14, libc 0.2.192, linux-raw-sys 0.12.1,
+litrs 1.1.0, lock_api 0.4.14, log 0.4.35, lua-src 551.1.1,
+luajit-src 210.7.5+63c8f1a, maybe-dangling 0.1.2, mio 1.2.6, mlua 0.12.3,
+mlua-sys 0.14.0, num-traits 0.2.19, num_threads 0.1.8, parking_lot 0.12.5,
+parking_lot_core 0.9.12, pkg-config 0.3.34, proc-macro2 1.0.107,
+quote 1.0.47, ratatui-crossterm 0.1.2, redox_syscall 0.5.18,
+rustc-hash 2.1.5, rustc_version 0.4.1, rustix 1.1.7, rustversion 1.0.23,
+scopeguard 1.2.0, semver 1.0.28, serde_derive 1.0.230, shlex 2.0.1,
+signal-hook 0.3.18, signal-hook-mio 0.2.5, signal-hook-registry 1.4.9,
+smallvec 1.16.7, strsim 0.11.1, strum_macros 0.28.0, syn 2.0.119,
+syn 3.0.10, thiserror 1.0.69, thiserror-impl 1.0.69, thiserror-impl 2.0.21,
+unicode-ident 1.0.27, which 8.0.7, winapi 0.3.9, winapi-util 0.1.11,
+windows-link 0.2.1, windows-sys 0.61.2.
 
 ---
 
@@ -53,22 +49,22 @@ Written from each crate's own license files by
 - License: Unlicense OR MIT, taken as MIT
 - Copyright (c) 2015 Andrew Gallant
 
-### allocator-api2 0.2.21
+### allocator-api2 0.2.22
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Zakarum
 
-### anyhow 1.0.104
+### anyhow 1.0.105
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
 
-### arrayvec 0.7.8
+### arrayvec 0.7.9
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
 
-### autocfg 1.5.1
+### autocfg 1.5.2
 
 - License: Apache-2.0 OR MIT, taken as MIT
 - Copyright (c) 2018 Josh Stone
@@ -78,24 +74,22 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2014 Ty Overby
 
-### bit-set 0.5.3, 0.8.0
+### bit-set 0.8.0
 
 - License: Apache-2.0 OR MIT, taken as MIT
-- Copyright (c) 2016 The Rust Project Developers
 - Copyright (c) 2023 The Rust Project Developers
 
-### bit-vec 0.6.3, 0.8.0
+### bit-vec 0.8.0
 
 - License: Apache-2.0 OR MIT, taken as MIT
-- Copyright (c) 2015 The Rust Project Developers
 - Copyright (c) 2023 The Rust Project Developers
 
-### bitflags 1.3.2, 2.13.1
+### bitflags 2.13.2
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 The Rust Project Developers
 
-### bstr 1.13.1
+### bstr 1.14.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2018-2019 Andrew Gallant
@@ -105,20 +99,15 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2021 Stephen M. Coakley
 
-### cc 1.4.4
+### cc 1.15.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 Alex Crichton
 
-### cfg-if 1.0.4
+### cfg-if 1.0.5
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 Alex Crichton
-
-### cfg_aliases 0.1.1, 0.2.2
-
-- License: MIT
-- Copyright (c) 2020 Katharos Technology
 
 ### compact_str 0.9.1
 
@@ -130,7 +119,7 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2025 rutrum
 
-### crc32fast 1.5.1
+### crc32fast 1.5.6
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2018 Sam Rijs, Alex Crichton and contributors
@@ -165,7 +154,7 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2017 Ted Driggs
 
-### deranged 0.5.8
+### deranged 0.5.9
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2024 Jacob Pratt et al.
@@ -185,27 +174,22 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2020 Olivier Goffart \<ogoffart@sixtyfps.io\>
 
-### downcast-rs 1.2.1
-
-- License: MIT/Apache-2.0, taken as MIT
-- Copyright (c) 2020 Ashish Myles and contributors
-
-### either 1.18.0
+### either 1.19.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2015, the either developers
 
-### equivalent 1.0.2
+### equivalent 1.0.3
 
 - License: Apache-2.0 OR MIT, taken as MIT
 - Copyright (c) 2016--2023, the equivalent developers
 
-### errno 0.3.14
+### errno 0.3.15
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 Chris Wong
 
-### fancy-regex 0.11.0, 0.16.2
+### fancy-regex 0.16.2
 
 - License: MIT
 - Copyright 2015 The Fancy Regex Authors.
@@ -215,12 +199,12 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2018 Wez Furlong
 
-### find-msvc-tools 0.1.11
+### find-msvc-tools 0.1.18
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 Alex Crichton
 
-### flate2 1.1.9
+### flate2 1.1.11
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014-2026 Alex Crichton
@@ -235,7 +219,7 @@ Written from each crate's own license files by
 - License: Zlib
 - Copyright (c) 2024 Orson Peters
 
-### hashbrown 0.16.1, 0.17.1
+### hashbrown 0.17.2
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2016 Amanieu d'Antras
@@ -250,17 +234,12 @@ Written from each crate's own license files by
 - License: MIT/Apache-2.0, taken as MIT
 - Copyright (c) Ted Driggs
 
-### indexmap 2.14.0
-
-- License: Apache-2.0 OR MIT, taken as MIT
-- Copyright (c) 2016--2017, the indexmap developers
-
-### indoc 2.0.7
+### indoc 2.0.9
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
 
-### instability 0.3.13
+### instability 0.3.14
 
 - License: MIT
 - Copyright (c) 2020 Stephen M. Coakley
@@ -271,23 +250,18 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2015, bluss
 
-### itoa 1.0.18
+### itoa 1.0.19
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
 
-### kasuari 0.4.12
+### kasuari 0.4.13
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2016 Dylan Ede
 - Copyright (c) 2024 Josh McKinney
 
-### lazy_static 1.5.0
-
-- License: MIT OR Apache-2.0, taken as MIT
-- Copyright (c) 2010 The Rust Project Developers
-
-### libc 0.2.189
+### libc 0.2.192
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) The Rust Project Developers
@@ -302,7 +276,7 @@ Written from each crate's own license files by
 - License: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, taken as MIT
 - Copyright (c) Dan Gohman
 
-### litrs 1.0.0
+### litrs 1.1.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2020 Project Developers
@@ -312,33 +286,38 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2016 The Rust Project Developers
 
-### log 0.4.34
+### log 0.4.35
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 The Rust Project Developers
 
-### lru 0.18.2
+### lru 0.18.5
 
 - License: MIT
 - Copyright (c) 2016 Jerome Froelich
 
-### lua-src 551.0.2
+### lua-src 551.1.1
 
 - License: MIT
 - Copyright (c) 2020 Aleksandr Orlenko
 - Copyright © 1994–2017 Lua.org, PUC-Rio.
 
-### luajit-src 210.7.4+c6ffc14
+### luajit-src 210.7.5+63c8f1a
 
 - License: MIT
 - Copyright (c) 2020-2025 Aleksandr Orlenko
 
-### memchr 2.8.3
+### maybe-dangling 0.1.2
+
+- License: Zlib OR MIT OR Apache-2.0, taken as MIT
+- Copyright (c) 2023 Daniel Henry-Mantilla \<daniel.henry.mantilla@gmail.com\>
+
+### memchr 2.8.4
 
 - License: Unlicense OR MIT, taken as MIT
 - Copyright (c) 2015 Andrew Gallant
 
-### miniz_oxide 0.8.9
+### miniz_oxide 0.9.1
 
 - License: MIT OR Zlib OR Apache-2.0, taken as MIT
 - Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -346,26 +325,21 @@ Written from each crate's own license files by
 - Copyright (c) 2017 Frommi
 - Copyright (c) 2017-2024 oyvindln
 
-### mio 1.2.2
+### mio 1.2.6
 
 - License: MIT
 - Copyright (c) 2014 Carl Lerche and other MIO contributors
 
-### mlua 0.12.1
+### mlua 0.12.3
 
 - License: MIT
 - Copyright (c) 2019-2021 A. Orlenko
 - Copyright (c) 2017 rlua
 
-### mlua-sys 0.12.0
+### mlua-sys 0.14.0
 
 - License: MIT
 - Copyright (c) Aleksandr Orlenko
-
-### nix 0.28.0, 0.29.0
-
-- License: MIT
-- Copyright (c) 2015 Carl Lerche + nix-rust Authors
 
 ### num-conv 0.2.2
 
@@ -377,7 +351,7 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 The Rust Project Developers
 
-### num_threads 0.1.7
+### num_threads 0.1.8
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2021 Jacob Pratt
@@ -402,12 +376,7 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 Alex Crichton
 
-### portable-pty 0.9.0
-
-- License: MIT
-- Copyright (c) 2018 Wez Furlong
-
-### powerfmt 0.2.0
+### powerfmt 0.2.1
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2023 Jacob Pratt et al.
@@ -417,7 +386,7 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay, Alex Crichton
 
-### pulldown-cmark 0.13.4
+### pulldown-cmark 0.13.6
 
 - License: MIT
 - Copyright 2015 Google Inc. All rights reserved.
@@ -457,22 +426,27 @@ Written from each crate's own license files by
 - Copyright (c) 2016-2022 Florian Dehau
 - Copyright (c) 2023-2025 The Ratatui Developers
 
-### regex 1.13.1
+### redox_syscall 0.5.18
+
+- License: MIT
+- Copyright (c) 2017 Redox OS Developers
+
+### regex 1.13.2
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 The Rust Project Developers
 
-### regex-automata 0.4.18
+### regex-automata 0.4.19
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 The Rust Project Developers
 
-### regex-syntax 0.8.11
+### regex-syntax 0.8.12
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014 The Rust Project Developers
 
-### rustc-hash 2.1.3
+### rustc-hash 2.1.5
 
 - License: Apache-2.0 OR MIT, taken as MIT
 - Copyright (c) The Rust Project Developers
@@ -482,7 +456,7 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2016 The Rust Project Developers
 
-### rustix 1.1.4
+### rustix 1.1.7
 
 - License: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, taken as MIT
 - Copyright (c) Dan Gohman, Jakub Konka
@@ -512,45 +486,25 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
 
-### serde 1.0.229
+### serde 1.0.230
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Erick Tryzelaar, David Tolnay
 
-### serde_core 1.0.229
+### serde_core 1.0.230
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Erick Tryzelaar, David Tolnay
 
-### serde_derive 1.0.229
+### serde_derive 1.0.230
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Erick Tryzelaar, David Tolnay
 
-### serde_json 1.0.151
-
-- License: MIT OR Apache-2.0, taken as MIT
-- Copyright (c) Erick Tryzelaar, David Tolnay
-
-### serde_spanned 1.1.1
+### serde_spanned 1.1.3
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Individual contributors
-
-### serial2 0.2.38
-
-- License: BSD-2-Clause OR Apache-2.0, taken as BSD-2-Clause
-- Copyright (c) 2021, Maarten de Vries \<maarten@de-vri.es\>
-
-### shared_library 0.1.9
-
-- License: Apache-2.0/MIT, taken as MIT
-- Copyright (c) 2017 Pierre Krieger
-
-### shell-words 1.1.1
-
-- License: MIT/Apache-2.0, taken as MIT
-- Copyright (c) 2016 Tomasz Miąsko
 
 ### shlex 2.0.1
 
@@ -567,7 +521,7 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2017 tokio-jsonrpc developers
 
-### signal-hook-registry 1.4.8
+### signal-hook-registry 1.4.9
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2017 tokio-jsonrpc developers
@@ -577,7 +531,7 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) [2021] [Marvin Countryman]
 
-### smallvec 1.15.2
+### smallvec 1.16.7
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2018 The Servo Project Developers
@@ -604,7 +558,7 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2019 Peter Glotfelty
 
-### syn 1.0.109, 2.0.119, 3.0.4
+### syn 2.0.119, 3.0.10
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
@@ -614,12 +568,12 @@ Written from each crate's own license files by
 - License: MIT
 - Copyright (c) 2017 Tristan Hume, Keith Hall, Google Inc and other contributors
 
-### thiserror 1.0.69, 2.0.20
+### thiserror 1.0.69, 2.0.21
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
 
-### thiserror-impl 1.0.69, 2.0.20
+### thiserror-impl 1.0.69, 2.0.21
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) David Tolnay
@@ -634,22 +588,17 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Jacob Pratt et al.
 
-### toml 1.1.4+spec-1.1.0
+### toml 1.2.3+spec-1.1.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Individual contributors
 
-### toml_datetime 1.1.1+spec-1.1.0
+### toml_datetime 1.1.3+spec-1.1.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Individual contributors
 
-### toml_parser 1.1.3+spec-1.1.0
-
-- License: MIT OR Apache-2.0, taken as MIT
-- Copyright (c) Individual contributors
-
-### toml_writer 1.1.2+spec-1.1.0
+### toml_parser 1.1.7+spec-1.1.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Individual contributors
@@ -659,18 +608,18 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2023-2025 The \`two-face\` developers (https://codeberg.org/CosmicHarper/two-face).
 
-### unicase 2.9.0
+### unicase 2.10.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2014-2026 Sean McArthur
 
-### unicode-ident 1.0.24
+### unicode-ident 1.0.27
 
 - License: (MIT OR Apache-2.0) AND Unicode-3.0, taken as MIT and Unicode-3.0
 - COPYRIGHT AND PERMISSION NOTICE
 - Copyright © 1991-2023 Unicode, Inc.
 
-### unicode-segmentation 1.13.3
+### unicode-segmentation 1.14.0
 
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) 2015 The Rust Project Developers
@@ -695,12 +644,12 @@ Written from each crate's own license files by
 - License: Apache-2.0 OR MIT, taken as MIT
 - Copyright (c) 2016 Joe Wilm
 
-### walkdir 2.5.0
+### walkdir 2.5.1
 
 - License: Unlicense/MIT, taken as MIT
 - Copyright (c) 2015 Andrew Gallant
 
-### which 8.0.6
+### which 8.0.7
 
 - License: MIT
 - Copyright (c) 2015 fangyuanziti
@@ -725,20 +674,10 @@ Written from each crate's own license files by
 - License: MIT OR Apache-2.0, taken as MIT
 - Copyright (c) Microsoft Corporation.
 
-### winnow 1.0.4
+### winnow 1.0.5
 
 - License: MIT
 - Copyright (c) the winnow developers
-
-### winreg 0.10.1
-
-- License: MIT
-- Copyright (c) 2015 Igor Shaula
-
-### zmij 1.0.23
-
-- License: MIT
-- Copyright (c) David Tolnay
 
 ## Built in from source
 
@@ -776,35 +715,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-### BSD-2-Clause (serial2)
-
-```text
-BSD 2-Clause License
-
-Copyright (c) 2021, Maarten de Vries <maarten@de-vri.es>
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ### BSL-1.0 (ryu)

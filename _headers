@@ -1,6 +1,4 @@
-# Cloudflare Pages reads this file. Rules match the REQUEST path, not the file
-# on disk, so the project pages are still addressed here as /crucible/*, /tiny/*,
-# /cosmos/* and /godash/*, whatever _redirects rewrites them to.
+#cloudflare reads this. rules go by the url, not where the file is
 
 /*
   X-Content-Type-Options: nosniff
@@ -8,58 +6,43 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
-# CSS and JS revalidate on every load. Their URLs carry a content hash (see
-# stamp_assets in tools/build_pages.py) so they are cheap 304s in practice, but
-# revalidating means a hand edit that skips the stamper can never leave anyone
-# on a stale stylesheet. This site is under 90KB of CSS+JS; correctness wins.
+#always check for new css and js, the urls are hashed so it's cheap
 /css/*
   Cache-Control: public, max-age=0, must-revalidate
 
 /js/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# The Crucible page's own CSS and JS. They live under /crucible/, so the /css/*
-# and /js/* rules above do not reach them, but their URLs are stamped by the
-# same builder, so they get the same revalidate treatment.
+#crucible css and js
 /crucible/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
 /crucible/js/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# The tiny page's own CSS. Same arrangement as Crucible's: outside the reach of
-# the /css/* rule, stamped by the same builder, so it revalidates the same way.
+#tiny css
 /tiny/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# The SmaLLM page's own CSS and JS: outside the reach of the /css/* and /js/*
-# rules like Crucible's and tiny's, stamped by the same builder, so they
-# revalidate the same way.
+#smallm css and js
 /smallm/css/*
   Cache-Control: public, max-age=0, must-revalidate
 
 /smallm/js/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# tiny running in the page: the script, the vendored WASI shim, the wasm, the
-# project it opens and its opening frames. The script's URL is stamped; the rest
-# are fetched under the hashes in manifest.json. All of it revalidates.
+#the tiny demo
 /tiny/app/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# The cosmos.js tool, copied in from its own repo. Its CSS and JS URLs are
-# stamped (stamp_cosmos in tools/build_pages.py) but the page and its font are
-# not, so revalidate rather than risk serving a stale build after a re-sync.
+#cosmos.js tool
 /cosmos/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# The GoDash site, copied in from the app's repo. Same as cosmos: its asset URLs
-# carry no content hash, so they revalidate.
+#godash, these urls aren't hashed
 /godash/assets/*
   Cache-Control: public, max-age=0, must-revalidate
 
-# PDFs keep their public URLs when they are replaced, so a day's max-age left
-# visitors on the old resume. Revalidating makes an update show up on the next
-# load; the resume link on the home page is also stamped with its hash.
+#so nobody gets stuck with an old resume
 /files/*
   Cache-Control: public, max-age=0, must-revalidate

@@ -1,12 +1,8 @@
-/* The copy button on the install lines, shared by the project pages.
-
-   The command is in the markup, so it shows and can be selected with scripting
-   off; this only adds the one-click copy. */
+//copy buttons on the install commands
 (function () {
   "use strict";
 
-  /* The clipboard API needs a secure context, which a plain http preview on
-     the LAN is not. The old textarea route still works there. */
+  //clipboard api needs https, this way works without it
   function copy(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
@@ -15,7 +11,7 @@
       var pad = document.createElement("textarea");
       pad.value = text;
       pad.setAttribute("readonly", "");
-      /* Off screen, not hidden: a display:none field cannot be selected. */
+      //has to be off screen, can't select something hidden
       pad.style.cssText = "position:fixed;top:-100px;opacity:0";
       document.body.appendChild(pad);
       pad.select();
@@ -26,9 +22,7 @@
     });
   }
 
-  /* The status line is one line under all the commands, so whichever button
-     spoke last owns it: an earlier button's timer must not clear what a later
-     one said. */
+  //last button clicked gets the status line
   var speaker = null;
 
   document.querySelectorAll(".cmd__copy").forEach(function (btn) {
@@ -41,13 +35,11 @@
       copy(text.textContent.trim()).then(function () {
         say("Copied", "Command copied to the clipboard");
       }, function () {
-        /* Nothing was copied, so do not say it was. */
         say("Select it", "Copy failed. Select the command and copy it.");
       });
     });
 
-    /* The label carries the result and the status line repeats it: swapping
-       the label alone is silent unless the button happens to be focused. */
+    //status line is for screen readers
     function say(short, full) {
       label.textContent = short;
       btn.classList.add("is-said");

@@ -1,43 +1,20 @@
-/* msaunders.dev : core stylesheet.
+/* main css for the site */
 
-   Black, hairline rules, one monospace face, no gradients. Every section is a
-   semi-transparent panel over the ASCII planetarium in js/cosmos.js, so the
-   colors are tokens up here and the spacing comes from --panel-pad and
-   --panel-gap. */
-
-/* Paper Mono (paper.design, OFL, license in /fonts), self hosted so everyone
-   gets it. It is the upstream web font, unmodified. One variable file covers
-   100-800, so the 500 the headings use needs no second face.
-
-   Its own advance is 0.606 em, which is a whole number of pixels at no size
-   anyone sets. size-adjust scales the face by 0.625 / 0.606 so it advances
-   exactly 0.625 em: every size that is a multiple of 8 then lands each column
-   on a whole pixel, which puts the 16px titles and labels on 10px columns and
-   the 48px name on 30px ones. The letters come out 3% bigger than the font's
-   own. A browser without size-adjust (Safari before 17) gets the plain 0.606.
-   cosmos.js measures the advance to size the planets, so changing the face
-   changes the art.
-
-   Crucible and tiny declare this same face, size-adjust included; keep the
-   three in step. Their flame and mark were drawn on 0.6 em cells, so those
-   two are set 4% smaller to keep their cells (see their stylesheets). */
+/* paper mono, license is in /fonts
+   size-adjust makes letters 0.625em wide so they land on whole pixels
+   crucible and tiny have this same block, change all of them */
 @font-face {
   font-family: "Paper Mono";
   src: url("/fonts/paper-mono.woff2") format("woff2");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
-  size-adjust: 103.1353%;   /* 0.606 em advance up to 0.625: see above */
+  size-adjust: 103.1353%; /* 0.606 to 0.625 */
 }
 
-/* --- tokens ------------------------------------------------ */
+/* colors and sizes */
 :root {
-  /* The page is dark already, and saying so keeps Chrome's automatic dark
-     mode from recoloring it. That pass lightens dark borders, so every panel
-     outline and the head of each rail came out white while the rail itself,
-     a background, stayed dark. Firefox's Night Mode does the same but does
-     not read this; the darkreader-lock line in each page's head stops that
-     one. It also gives the scrollbar its dark style. */
+  /* stops chrome from recoloring the borders */
   color-scheme: dark;
 
   --bg:        #000000;
@@ -47,12 +24,9 @@
   --line-2:    #232931;
   --line-3:    #363e49;
 
-  /* Planet ink: the accent at 65%, same hue, so the bodies sit a step under the
-     blue the ~ / and > marks use. Panels are 62% black, so this reads quiet
-     behind copy and full strength between them. */
+  /* planets */
   --space:     #3167a6;
-  /* Stars, a step under the planets. cosmos.js never places one on a body, so
-     they only ever sit side by side. */
+  /* stars */
   --star:      #2b4a62;
 
   --fg:        #e7eaef;
@@ -64,65 +38,45 @@
   --accent-line: #1f4d80;
   --accent-bg:   #0d1a29;
 
-  /* The only face on the site. Nothing here asks for a second family. */
   --mono: "Paper Mono", ui-monospace, "SF Mono", SFMono-Regular,
           "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --wrap: 1204px;
-  /* Whole pixels everywhere. A fluid unit is a fraction at most window widths,
-     and a fraction in a token reaches every box that token sizes, so the scale
-     steps at breakpoints instead, at the foot of this file. */
+  /* whole pixels only, these get smaller at the bottom of this file */
   --pad: 48px;
 
-  /* Two sizes on the whole page: --tl-fs for anything that titles or labels,
-     --body-fs for everything it says. Nothing is smaller than the body size.
-
-     The font advances 0.625 em (see the @font-face above), so 16 sets every
-     title and label on 10px columns, and a section's connector, which starts
-     where the label's text ends, starts on a whole pixel. Body copy at 14 sits
-     on 8.75px columns; nothing is measured off it. Nothing else is measured
-     off type. */
+  /* tl is titles and labels, body is everything else */
   --tl-fs: 16px;
-  /* 23, not 24. Paper Mono centers the '>' 0.304 em above its baseline, so
-     16px in a 23px line puts that center 12.34px down, a third of a pixel
-     under --tl-mid; 24 would put it 0.84px out. (22 would be 0.16px out, at
-     the cost of every title's spacing.) */
+  /* 23 centers the > better than 24 */
   --tl-line: 23px;
   --body-fs: 14px;
   --body-line: 23px;
-  /* Where the rail, its notches and a label's connector meet the type. */
+  /* where the lines meet the text */
   --tl-mid: 12px;
-  /* The line from a section label, through the rail, to an entry's title: one
-     arm each side, same length, same clearance. The rail is a pixel wide, so
-     the indent has to carry that pixel too or the arms come out uneven. */
+  /* line on each side of the rail */
   --tl-arm: 16px;
-  --stack-gap: 16px;         /* label to list once the two stack */
-  --rule-gap: 8px;           /* clearance between an arm and the text it meets */
+  --stack-gap: 16px; /* label to list on phones */
+  --rule-gap: 8px; /* gap between a line and its text */
   --tl-indent: calc(var(--tl-arm) + var(--rule-gap) + 1px);
-  /* The label column, and so where the rail falls. Sized off the longest
-     label: "~/Certifications" sets 160px at 16px, plus a gap and an arm. */
+  /* fits the longest label, ~/Certifications */
   --split-label: 184px;
 
-  /* Panels over the art: dark enough to carry copy, open enough to see
-     through. */
+  /* see through so the planets show */
   --panel:     rgba(0, 0, 0, 0.62);
   --panel-pad: 24px;
-  --panel-gap: 16px;         /* between one panel and the next */
+  --panel-gap: 16px; /* gap between panels */
 
   --r: 3px;
 }
 
-/* --- reset ------------------------------------------------- */
+/* reset */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   margin: 0;
-  /* Sticky footer. The copyright sits in the horizon globe's last glyph row,
-     and the globe is anchored to the foot of the document, so on a short page
-     the two have to end in the same place. .skip, .cosmos and the lightbox are
-     out of flow and so are not flex items. */
+  /* sticky footer */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -130,18 +84,15 @@ body {
   color: var(--fg);
   font-family: var(--mono);
   font-size: var(--body-fs);
-  /* A length, not a ratio. A ratio re-multiplies at every inherited size and
-     lands fractional at most of them. */
   line-height: var(--body-line);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 img, svg { max-width: 100%; display: block; }
-/* width/height attrs reserve layout space; never let them fix the rendered size */
+/* width and height in the html only save the space */
 img { height: auto; }
-/* Underline marks anything clickable. Buttons and chips opt out below: their
-   box already says that, and a rule inside one is noise. */
+/* clickable stuff gets underlined, buttons turn it off */
 a {
   color: var(--accent);
   text-decoration: underline;
@@ -151,10 +102,7 @@ a {
 }
 a:hover { color: var(--accent-hi); }
 .btn, .social { text-decoration: none; }
-/* No shared line-height or tracking. 1.2 of a heading size is fractional more
-   often than not, so each heading sets its own whole values. */
 h1, h2, h3, h4 { margin: 0; font-weight: 500; }
-/* 16px, not 1em. An em lands on a different gap in every block. */
 p { margin: 0 0 16px; }
 p:last-child { margin-bottom: 0; }
 ul, ol { margin: 0 0 16px; padding-left: 16px; }
@@ -176,46 +124,31 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
 }
 .skip:focus { left: 8px; top: 8px; }
 
-/* --- layout ------------------------------------------------ */
+/* layout */
 .wrap {
   max-width: var(--wrap);
   margin: 0 auto;
   padding: 0 var(--pad);
   position: relative;
 }
-/* An even panel centered in an odd window starts on a half pixel, and then
-   every hairline inside it paints across two columns and reads thicker in one
-   window than the next. Rounding the leading margin down puts the panel, and so
-   the rail and its arms, back on the grid; the end stays auto and absorbs the
-   half pixel. A browser without round() drops this and centers as above. */
+/* rounds the margin so borders don't land on half pixels */
 .wrap {
   margin-inline-start: round(down, max(0px, (100% - var(--wrap)) / 2), 1px);
   margin-inline-end: auto;
 }
-/* The first panel sits as far from the top of the window as the panels sit
-   from each other. */
 main { min-height: 400px; padding-top: var(--panel-gap); }
 
-/* --- section panels ---------------------------------------- */
-/* Every section carries its own panel rather than the page sitting on one flat
-   sheet, so the art shows between the panels as well as through them. Spacing
-   is --panel-pad inside and --panel-gap between. Nothing else sets it. */
+/* each section is its own panel so the planets show in between */
 .section > .wrap,
 .hero > .wrap {
   background: var(--panel);
-  border: 1px solid var(--line);   /* same hairline as the rail and its notches */
-  /* One inset all round, so a title sits as far from the left edge of its box
-     as from the top. Overrides .wrap's wider --pad, which the footer and the
-     breadcrumb still use.
-
-     The vertical inset runs short because a line box is taller than its
-     letters: 3px off the top and 2px off the bottom puts the ink the same
-     distance from every edge. */
+  border: 1px solid var(--line);
+  /* text has extra space above and below it, the 3px and 2px even it out */
   padding: calc(var(--panel-pad) - 3px) var(--panel-pad) calc(var(--panel-pad) - 2px);
   margin-bottom: var(--panel-gap);
 }
 
-/* --- type helpers ------------------------------------------ */
+/* section labels */
 .eyebrow {
   font: 400 var(--body-fs)/var(--body-fs) var(--mono);
   letter-spacing: 2px; text-transform: uppercase;
@@ -225,37 +158,28 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   white-space: nowrap;
 }
 .eyebrow b { color: var(--accent); font-weight: 400; }
-/* Paper Mono sets its tilde at hyphen height, under the middle of the slash
-   beside it, so "~/" reads as a tilde that has slipped. Lifted 0.09375 em,
-   1.5px at the 16px of a section label, picked by eye against lifts from 0
-   to 2px. The icons get the same lift (make_icons.py). */
+/* ~ sits low in this font, bump it up. icons do this too (make_icons.py) */
 .tilde { position: relative; top: -0.09375em; }
 .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-/* 48, a multiple of 8, so at the face's 0.625 em every glyph of the headline
-   sits on a whole pixel, and whole tracking keeps it there. Its 30px columns
-   are the width the name had at 50 in the old 0.6 em scale. */
+/* multiple of 8 keeps the letters on whole pixels */
 .h-xl { font-family: var(--mono); font-size: 48px; line-height: 60px; letter-spacing: -2px; font-weight: 500; }
 .h-md { font-family: var(--mono); font-size: var(--tl-fs); line-height: var(--tl-line); letter-spacing: 0; }
 
-/* No measure cap: the panel is the measure. */
 .lede { font-size: var(--body-fs); color: var(--fg-2); line-height: var(--body-line); }
 .mono { font-family: var(--mono); }
 
-/* --- hero -------------------------------------------------- */
+/* hero */
 .hero { padding: var(--panel-gap) 0 0; }
 .dot { width: 5px; height: 5px; background: var(--accent); flex: none; }
-/* The headline's line box carries more leading above its capitals than a
-   section label's, so the same padding sat it lower. Trim the difference off,
-   one whole pixel per size step. */
-/* One step between all three parts of the hero: name, links, sentence. */
+/* trims the space above my name */
 .hero h1 { margin-top: -6px; margin-bottom: 16px; }
 .hero .links { margin-bottom: 16px; }
 
-/* The dot in "msaunders.dev" while the intro is on screen. */
+/* dot in msaunders.dev */
 .typed__dot { color: var(--accent); }
 
-/* Terminal caret: blinks while the name types and keeps blinking after. */
+/* blinking cursor */
 .caret {
   color: var(--accent);
   animation: caret-blink 1.05s steps(1, end) infinite;
@@ -266,7 +190,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 
-/* --- buttons ----------------------------------------------- */
+/* buttons */
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); letter-spacing: 1px; text-transform: uppercase;
@@ -279,10 +203,9 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 .btn--primary { border-color: var(--accent-line); background: var(--accent-bg); color: var(--accent); }
 .btn--primary:hover { border-color: var(--accent); background: #112538; color: var(--accent-hi); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-/* The hero's one row of everything: resume, email, profiles, blog. */
+/* links under my name */
 .links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 0; }
-/* In the hero these drop the box and read as a line of text: no border, no
-   fill, no caps, color is the only hover cue. */
+/* no box on these, just text */
 .links .btn,
 .links .social {
   border: 0; background: none; padding: 0; gap: 0;
@@ -293,46 +216,32 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 }
 .links .btn:hover,
 .links .social:hover { color: var(--accent); background: none; border-color: transparent; }
-/* Brackets set their own color, so they stay blue when the label does.
-
-   Every bracket and mark on the site is set twice: the second content gives it
-   an empty alternative text (the part after the slash), so a screen reader
-   says "Resume" rather than "less than, Resume, greater than", and the first is
-   for a browser that does not know that syntax. */
+/* brackets stay blue on hover. the "" keeps screen readers from reading them */
 .links .btn::before,
 .links .social::before { content: "<"; content: "<" / ""; color: var(--accent); }
 .links .btn::after,
 .links .social::after { content: ">"; content: ">" / ""; color: var(--accent); }
 
-/* --- tags / chips ------------------------------------------ */
+/* tags */
 .tags { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; margin: 0; padding: 0; }
-/* No chip, just the label in brackets, in the gray of the copy round it. The
-   brackets inherit that gray so they stay off the hero links' accent. */
 .tag {
-  /* No tracking: a fraction of an em is under a pixel at this size. */
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); letter-spacing: 0;
-  color: var(--fg-2);            /* same gray as .lede, .tl__where and .tl__desc */
+  color: var(--fg-2);
   white-space: nowrap;
 }
 .tag::before { content: "<"; content: "<" / ""; }
 .tag::after { content: ">"; content: ">" / ""; }
 
-/* --- collapsible detail ------------------------------------ */
-/* A tag list wrapped so a phone can fold it away. On a desktop the summary is
-   hidden and the list just shows, which is what `open` in the markup does;
-   js/site.js closes them at phone widths. With scripting off they stay open
-   rather than becoming unreachable, so open is the markup's state and closing
-   is the script's job. */
+/* lists that fold on phones, always open on desktop */
 .drop { margin: 0; }
 .drop > summary { display: none; }
-/* The summary's accessible name. A screen reader announces this instead of the
-   marker, which is punctuation and would read as nothing. */
+/* what screen readers say instead of <+> */
 .drop__label {
   position: absolute; width: 1px; height: 1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
-/* --- status pill ------------------------------------------- */
+/* status pill */
 .status {
   display: inline-flex; align-items: center; gap: 8px;
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); letter-spacing: 1px; text-transform: uppercase;
@@ -341,45 +250,33 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 }
 .status--soon { color: var(--fg-3); }
 
-/* --- grid helpers ------------------------------------------ */
 .cols-3 { display: grid; gap: 24px; grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 860px) { .cols-3 { grid-template-columns: 1fr; } }
 
 .split { display: grid; grid-template-columns: var(--split-label) 1fr; gap: 48px; align-items: start; }
-/* Stacking lives in the phone block at the foot of this file, next to the
-   connector that joins a stacked label to its list. Both have to switch on the
-   same query or some width shows a label rule running to nothing. */
+/* stacks on phones, see the bottom */
 
-/* Each rail section gets its own vertical line rather than one spine down the
-   page. The gap closes to 0 so the label's connector meets the rail head on. */
+/* every section gets its own line down the side */
 .section--rail { position: relative; }
 .section--rail .split { gap: 0; }
-/* Give the label row an entry title's height and let align-items do the rest,
-   so the label and its connector center on the first title with no offsets. */
+/* lines the label up with the first title */
 .section--rail .eyebrow {
   height: var(--tl-line);
   color: var(--fg);
-  /* An entry title's metrics exactly, so both land on the same line. */
   font: 400 var(--tl-fs)/var(--tl-line) var(--mono);
   letter-spacing: 0;
   text-transform: none;
-  /* No gap, so "~/" reads as one string with the label. */
   gap: 0;
-  /* The only thing in its column, so nothing below it to space from. */
   margin-bottom: 0;
 }
-/* The label's connector. It starts --rule-gap after the label and runs to the
-   rail, so every label is joined to its list. The column is sized so the
-   longest label leaves exactly one arm's worth, which puts the rail in the
-   middle of that line; shorter labels just run further into the same point.
-   Offset by --tl-mid, the same offset a notch has inside an entry. */
+/* line from the label to the rail */
 .section--rail .eyebrow::after {
   flex: 1; order: 2;
   margin-left: var(--rule-gap);
   align-self: flex-start; margin-top: var(--tl-mid);
 }
 
-/* --- cards ------------------------------------------------- */
+/* cards */
 .card {
   border: 1px solid var(--line);
   background: var(--bg-2);
@@ -394,72 +291,63 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 .card__title { font-family: var(--mono); font-size: var(--tl-fs); line-height: var(--tl-line); margin-bottom: 8px; transition: color .18s; }
 .card__body { color: var(--fg-2); font-size: var(--body-fs); line-height: var(--body-line); margin-bottom: 16px; }
 
-/* --- timeline ---------------------------------------------- */
+/* rail lists */
 .tl { list-style: none; margin: 0; padding: 0 0 0 var(--tl-indent); }
-/* flow-root keeps child margins inside the entry. The rail segment is
-   positioned off this box, so a margin escaping it would move the line. */
+/* flow-root so margins don't move the line */
 .tl__item {
   position: relative; display: flow-root;
-  /* 24 plus the 8 every li carries, folded into one number because that is
-     what the rail segment spans. */
+  /* 24 plus 8 from the li */
   padding: 0 0 32px;
   margin-bottom: 0;
 }
-/* One segment per gap, each running from this entry's title to the next, so
-   the rail starts and ends level with a title instead of overshooting. The last
-   entry connects to nothing and draws nothing. */
+/* rail between entries, the last one doesn't need it */
 .tl__item:not(:last-child)::before {
   content: "";
   position: absolute; left: calc(var(--tl-indent) * -1);
   top: var(--tl-mid);
-  /* One pixel past the next notch, not up to it. In the middle of a list the
-     overlap is invisible; at the end it closes the corner, because the last
-     entry draws no segment and its notch starts right of the rail. */
+  /* extra 1px closes the corner */
   bottom: calc(var(--tl-mid) * -1 - 1px);
   width: 1px; background: var(--line);
 }
-/* An arm off the rail at every entry, level with its title, same color and
-   width, starting on the column right of the rail so the two read as one
-   shape. Same length as the label's arm on the other side. */
+/* arm from the rail to each title */
 .tl__item::after {
   content: "";
   position: absolute; left: calc(var(--tl-indent) * -1 + 1px);
   top: var(--tl-mid);
-  /* Stops --rule-gap short of the text, the same clearance as the label. */
   width: var(--tl-arm);
   height: 1px; background: var(--line);
 }
 .tl__item:last-child { padding-bottom: 0; }
 .tl > .tl__item:last-child > :last-child { margin-bottom: 0; }
-/* Angle brackets stop above the baseline, so a tag row leaves more air under
-   it than prose does. Take the difference back where one closes a section,
-   inside the fold that holds it. */
+/* tags sit higher than text, evens out the bottom */
 .tl > .tl__item:last-child > .drop:last-child > .tl__tags:last-child { margin-bottom: -3px; }
-/* On the title itself, and outside the <a>, so it never picks up an
-   underline. */
+/* outside the link so they don't get underlined */
 .tl__what::before { content: "/"; content: "/" / ""; color: var(--accent); }
 .tl__what::after { content: ">"; content: ">" / ""; color: var(--accent); }
 .tl__what { font-family: var(--mono); font-size: var(--tl-fs); line-height: var(--tl-line); margin-bottom: 4px; }
 .tl__where { font-size: var(--body-fs); line-height: var(--body-line); color: var(--fg-2); margin-bottom: 8px; }
 .tl__desc { font-size: var(--body-fs); line-height: var(--body-line); color: var(--fg-2); }
+/* lines it up with the rest of the list */
+.tl__where + .drop > .tl__desc { margin-top: -4px; }
+/* never breaks onto a new line */
+.nobr { white-space: nowrap; }
 
-/* Project entries: the title links out to the project's own site. */
-.tl__what a {
-  color: inherit;
+/* links in the lists */
+.tl__what a, .tl__where a {
+  color: var(--fg);
   transition: color .15s, text-decoration-color .15s;
   text-decoration-color: var(--accent-line);
 }
-/* Both at once: the link turns accent and its underline comes up to match. */
-.tl__what a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.tl__what a:hover, .tl__where a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .tl__tags { margin: 8px 0 0; }
 
-/* --- figures / media --------------------------------------- */
+/* images */
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
 .shot {
   border: 1px solid var(--line); background: var(--bg-2); padding: 8px;
   transition: border-color .18s;
   cursor: zoom-in;
-  display: flex; flex-direction: column;   /* keeps captions bottom-aligned across the row */
+  display: flex; flex-direction: column; /* keeps captions lined up */
 }
 .shot:hover { border-color: var(--accent-line); }
 .shot img { width: 100%; height: auto; border: 1px solid var(--line); background: #000; }
@@ -469,7 +357,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 }
 .shot:hover figcaption { color: var(--fg-2); }
 
-/* --- lightbox ---------------------------------------------- */
+/* full size image */
 .lb {
   position: fixed; inset: 0; z-index: 300;
   background: rgba(0, 0, 0, .94);
@@ -477,7 +365,6 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   cursor: zoom-out;
 }
 .lb[hidden] { display: none; }
-/* Viewport height less the padding, so the cap is whole wherever 100vh is. */
 .lb img { max-width: 100%; max-height: calc(100vh - 64px); border: 1px solid var(--line-2); }
 .lb__cap {
   position: absolute; left: 0; right: 0; bottom: 14px; text-align: center;
@@ -490,7 +377,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 }
 .lb__x:hover { color: var(--fg); border-color: var(--line-3); }
 
-/* --- empty state ------------------------------------------- */
+/* empty pages */
 .empty {
   border: 1px dashed var(--line-2);
   background: var(--bg-2);
@@ -503,31 +390,18 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   display: grid; place-items: center; font: 400 var(--tl-fs)/var(--tl-fs) var(--mono);
 }
 .empty h2 { font-family: var(--mono); font-size: var(--tl-fs); line-height: var(--tl-line); margin-bottom: 8px; }
-/* In pixels, not ch: a ch is the '0' advance and is fractional here. */
 .empty p { color: var(--fg-2); font-size: var(--body-fs); line-height: var(--body-line); max-width: 320px; margin-inline: auto; }
 
-/* --- footer ------------------------------------------------ */
-/* The foot of the page is a scene: last panel, a wide gap, then the horizon
-   globe rising into it. This top padding reserves the gap, and steps with the
-   window's width because the globe's glyphs do. No panel here, or the box
-   would sit over the globe and cut the license line out of its row. */
+/* big gap so the planet has room behind the footer */
 .foot { padding: 360px 0 0; }
-/* The license line sits in the foot of the globe. cosmos.js sizes this line to the
-   globe's grid, three glyph rows to a line, and blanks the glyphs behind the
-   box the line measures out to.
-
-   Clipped, because a font is a little taller than a line set this tight, and
-   what hangs past the end of the page can be a scrollbar with nothing to
-   scroll. */
+/* cosmos.js sizes this and cuts the planet out behind it */
 .foot__note {
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); color: #4b545e; letter-spacing: 0;
   text-align: center; margin: 0;
   overflow: clip;
 }
 
-/* The site's source on GitHub. Brackets like every other link on the site, and
-   inside .foot__note so cosmos.js punches the globe out from behind the whole
-   line rather than half of it. */
+/* github link */
 .foot__code {
   color: var(--accent); text-decoration: none; margin-left: 10px;
   white-space: nowrap;
@@ -536,20 +410,19 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 .foot__code::before { content: "<"; content: "<" / ""; }
 .foot__code::after  { content: ">"; content: ">" / ""; }
 .foot__code:hover { color: var(--accent-hi); text-decoration: underline; }
-/* Filled rather than ringed, like the skip link: a ring would stand outside the
-   line, where its clip cuts it off. */
+/* filled in, an outline gets cut off here */
 .foot__code:focus-visible { outline: none; background: var(--accent); color: #04070c; }
 
 .social {
   display: inline-flex; align-items: center; gap: 8px;
-  /* Matches .btn exactly: they sit side by side in the hero. */
+  /* same as .btn */
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); letter-spacing: 1px; text-transform: uppercase;
   color: var(--fg); border: 1px solid var(--line-2); background: var(--bg-2);
   padding: 12px 16px; transition: color .15s, border-color .15s, background-color .15s;
 }
 .social:hover { color: var(--accent); border-color: var(--accent-line); background: var(--accent-bg); }
 
-/* --- breadcrumb -------------------------------------------- */
+/* breadcrumb */
 .crumb {
   font: 400 var(--body-fs)/var(--body-fs) var(--mono); letter-spacing: 1px; text-transform: uppercase;
   color: var(--fg-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -559,10 +432,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 .crumb a:hover { color: var(--accent); }
 .crumb__sep { color: var(--line-3); }
 
-/* --- ASCII planetarium ------------------------------------- */
-/* Sits in document space, not the viewport, so the bodies scroll up and
-   off the page with everything else. js/cosmos.js fills each <pre> with a
-   shaded ASCII body and turns it on wall-clock time. */
+/* background planets, js/cosmos.js draws them */
 .cosmos {
   position: absolute; top: 0; left: 0;
   width: 100%; height: 100%;
@@ -570,10 +440,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   overflow: hidden; pointer-events: none;
   user-select: none; -webkit-user-select: none;
 }
-/* Contained, because a body is tens of thousands of glyphs that change
-   several times a second: each new frame is laid out and painted inside its
-   own box, with nothing outside it to recheck. cosmos.js states each box's
-   size, as size containment needs. */
+/* contain stops the planets from redrawing the whole page */
 .cosmos__body {
   position: absolute; margin: 0;
   font-family: var(--mono);
@@ -582,11 +449,10 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   color: var(--space);
   contain: strict;
 }
-/* The horizon globe spans the full width at the foot of the page. */
+/* planet at the bottom */
 .cosmos__horizon { width: 100%; }
 
-/* Starfield, scattered across the whole page. The section panels dim whatever
-   sits behind them, so a star under body copy reads as sky rather than noise. */
+/* stars */
 .stars { position: absolute; inset: 0; pointer-events: none; }
 .star {
   position: absolute;
@@ -596,9 +462,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   color: var(--star);
 }
 .star--blue { color: #35709f; }
-/* Two twinkle profiles, assigned at random with their own periods and negative
-   delays so no two stars are in step. --tw is the star's own peak, set inline,
-   so a faint star twinkles around a faint level rather than flashing white. */
+/* two kinds of twinkle, random so they don't sync up */
 .star--blink, .star--shimmer {
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
@@ -606,8 +470,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
 .star--blink   { animation-name: star-blink; }
 .star--shimmer { animation-name: star-shimmer; }
 
-/* Real scintillation is mostly steady with sudden dropouts, so this holds and
-   cuts rather than easing in and out, which reads as breathing. */
+/* mostly steady then drops out like a real star */
 @keyframes star-blink {
   0%, 36%   { opacity: var(--tw); }
   43%       { opacity: 0; }
@@ -616,7 +479,7 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   80%, 100% { opacity: var(--tw); }
 }
 
-/* A slower swell for the rest, so the field is not all in one rhythm. */
+/* slower one */
 @keyframes star-shimmer {
   0%, 100% { opacity: calc(var(--tw) * .22); }
   50%      { opacity: var(--tw); }
@@ -626,17 +489,13 @@ main { min-height: 400px; padding-top: var(--panel-gap); }
   .star--blink, .star--shimmer { animation: none; opacity: var(--tw); }
 }
 
-/* Content rides above the planetarium. The body has to establish a containing
-   block for it, and the rest need a position for their z-index to apply. The
-   flex lines are the sticky footer: main takes the slack on a short page. */
+/* content goes above the planets */
 body { position: relative; }
 main, .foot { position: relative; z-index: 1; }
 main { flex: 1 0 auto; }
 .foot { flex: 0 0 auto; }
 
-/* --- responsive steps ---
-   Whole pixels instead of clamp() and vw, for the reason at the top of the
-   file. Three stops, widest first, every value an integer. */
+/* smaller windows */
 @media (max-width: 1200px) {
   :root { --pad: 40px; --panel-pad: 24px; --panel-gap: 16px; }
   .card  { padding: 20px; }
@@ -644,8 +503,6 @@ main { flex: 1 0 auto; }
   .foot  { padding: 300px 0 0; }
 }
 
-/* Only the headline and the panel inset step. Copy, labels and chips hold one
-   size at every width. */
 @media (max-width: 860px) {
   :root { --pad: 24px; --panel-pad: 20px; }
   .h-xl { font-size: 40px; line-height: 48px; letter-spacing: -1px; }
@@ -656,41 +513,22 @@ main { flex: 1 0 auto; }
   .foot  { padding: 260px 0 0; }
 }
 
-/* --- phone ---
-   A layout of its own, not a narrow desktop, and it arrives in one piece: the
-   stacking, the connector that joins a stacked label to its list and the folded
-   lists all switch on this one query, so no width can show a label rule running
-   to nothing.
-
-   By width and by pointer, so a phone held sideways and a tablet get it too: a
-   coarse pointer under 900px is a hand, not a mouse. js/site.js repeats this
-   query to fold the lists and js/cosmos.js to size the art, so change all
-   three together. */
+/* phones and tablets
+   same query is in js/site.js and js/cosmos.js, change all three */
 @media (max-width: 860px), (pointer: coarse) and (max-width: 900px) {
-  /* ---- the label stacks above its list ---- */
-  /* One step, the same one that separates two entries. Rail sections need
-     saying twice: their desktop rule closes the gap to nothing and
-     out-specifies the plain .split above. */
+  /* label goes above the list */
   .split { grid-template-columns: 1fr; gap: var(--stack-gap); }
   .section--rail .split { gap: var(--stack-gap); }
 
-  /* ---- hero ---- */
-  /* Centered, links in rows of three. Thirds rather than a grid, so the row
-     that does not fill (seven links, so 3 + 3 + 1) centers what is left. */
+  /* links in rows of three */
   .hero > .wrap { text-align: center; }
-  /* Capped, or thirds of a full-width row spread the links a long way apart at
-     the wide end of this layout. */
   .links {
     justify-content: center; gap: 12px 0;
     max-width: 420px; margin-inline: auto;
   }
   .links > * { flex: 0 0 33.333%; justify-content: center; }
 
-  /* ---- sections ---- */
-  /* The label sits above its list, so the connector turns a corner: out of the
-     label's left at the height the arm meets it on a desktop, then down to the
-     head of the rail. Two borders of one box, so the corner cannot come apart,
-     and the drop is the label's height plus the gap below it. */
+  /* line goes from the label down to the list */
   .section--rail .eyebrow { position: relative; padding-left: var(--tl-indent); }
   .section--rail .eyebrow::after {
     position: absolute; left: 0; top: var(--tl-mid);
@@ -700,25 +538,15 @@ main { flex: 1 0 auto; }
     border-top: 1px solid var(--line);
   }
 
-  /* ---- detail lists ---- */
-  /* The chips are most of the page's height here, so they fold. What shows is
-     a marker in the same brackets the chips and the hero links wear, and it
-     flips when the list opens. Body metrics, so its row keeps the rhythm of the
-     lines around it; the padding is hit area only. */
+  /* <+> and <-> open and close the lists */
   .drop > summary {
     display: block; width: fit-content; cursor: pointer; list-style: none;
     font: 400 var(--body-fs)/var(--body-line) var(--mono);
     color: var(--accent);
     padding: 6px 14px 6px 0;
-    /* These take the padding back out, unevenly, and set how far the marker
-       sits from the line above and the list below. It is punctuation centered
-       on the math axis, so its ink stops short of the line box at both ends and
-       even line boxes read as uneven gaps. Measured, not chosen: a degree and
-       its school sit 13.5px of ink apart, and -11 and -5 put the marker 14
-       under the line above and 13 above the list. */
+    /* evens out the space around the <+> */
     margin: -11px -14px -5px 0;
-    /* The font ligates "<->" into one arrow glyph, which is a different width
-       from "<+>". Off, so both states are three characters in three cells. */
+    /* font turns <-> into an arrow, this stops it */
     font-variant-ligatures: none;
     font-feature-settings: "liga" 0, "calt" 0;
   }
@@ -727,41 +555,22 @@ main { flex: 1 0 auto; }
   .drop[open] > summary::after { content: "<->"; content: "<->" / ""; }
   .drop > summary:hover { color: var(--accent-hi); }
   .drop > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* A marker straight under a title gets a body line's clearance, not the
-     tighter step a title gives a subtitle. */
   .tl__what + .drop { margin-top: 8px; }
-  /* Same correction under the marker as above it: its ink stops short of the
-     line box at both ends, so the list needs pulling up to sit a chip row's
-     distance below it rather than half again that. */
-  /* Nothing of its own: this margin sits against the summary's own bottom
-     margin and the two collapse to whichever is more negative, so the summary
-     is where both sides of the marker are set. */
   .drop[open] > .tags { margin-top: 0; }
 
-  /* ---- the art ---- */
-  /* The horizon is over two viewport widths across, so on a phone it is a
-     wall of ink under the last panel rather than a limb rising into the page.
-     It goes, and the footer padding that reserved room for it goes with it.
-     The drifting bodies stay. */
+  /* bottom planet is too big for phones */
   .cosmos__horizon { display: none; }
   .foot { padding: 72px 0 0; }
-  /* On a phone the link drops to a line of its own, and a margin there would
-     push it off center. The space before it is gap enough when it does not. */
+  /* keeps the link centered */
   .foot__code { margin-left: 0; }
 
-  /* ---- compaction ---- */
   .tl__item { padding: 0 0 24px; }
-  /* Chips read as lines of text here, not as a cloud: one body line box each,
-     with the row gap coming out of the leading instead of being added to it. An
-     open list then sits on the same rhythm as the copy above it. */
+  /* tags closer together */
   .tags { gap: 0 12px; }
-  /* A chip is an li, so it carries the 8px every list item does. Off here: the
-     line box does the spacing and nothing else. */
   .tags .tag { line-height: var(--body-line); margin-bottom: 0; }
 }
 
-/* The smallest step, sizes only. The layout above is already the phone one by
-   the time a window is this narrow. */
+/* small phones */
 @media (max-width: 600px) {
   :root { --pad: 20px; --panel-pad: 16px; --panel-gap: 12px; }
   .h-xl { font-size: 30px; line-height: 36px; letter-spacing: -1px; }

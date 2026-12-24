@@ -1,34 +1,14 @@
 #!/usr/bin/env python3
-"""Generate the pages that are not hand-written, and stamp the asset URLs.
-
-Not a deploy step. It writes plain .html that is committed and served as-is, so
-run it after editing the footer, a page body below, or anything in ASSETS:
-
-    python3 tools/build_pages.py
-
-It writes:
-
-  404.html                  the not-found page, which Pages wants in the root
-  pages/misc/index.html     Misc, currently a holding screen (MISC_LIVE)
-  pages/projects/cosmos/    the site's own top bar, over the vendored tool
-  every page                asset URLs restamped, index.html included
-
-The generated pages are rewritten every run, so they always show up as stamped.
-Check git to see whether a run actually changed anything.
-"""
+#makes 404 and misc, puts my top bar on the cosmos tool and updates the css and js links
+#run this after changing css, js, the footer or anything in here
+#python3 tools/build_pages.py
 import hashlib, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Misc is finished enough to build but not to show, so /misc/ serves the holding
-# screen instead and carries noindex. The real body is still MISC below and is
-# still the thing this script would emit: flip this to True and rebuild to
-# publish it, then put this back in sitemap.xml and give the page a link:
-#   <url><loc>https://msaunders.dev/misc/</loc><priority>0.5</priority></url>
-# A link matters because nothing points here now: the hero button that used to
-# is the Blog link. Until then the page is parked: reachable only by typing the
-# URL, and by the /hobbies/ and /gallery/ redirects that outlived the pages
-# they came from.
+#misc isn't done yet so it says under construction
+#when it is, set this to True, run this again, link to it and put this back in sitemap.xml
+#<url><loc>https://msaunders.dev/misc/</loc><priority>0.5</priority></url>
 MISC_LIVE = False
 
 with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -36,9 +16,8 @@ with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
 FOOT = re.search(r'<footer class="foot">.*?</footer>', _idx, re.S).group(0)
 
 
+#breadcrumb, the only way back home from these pages
 def crumb(trail):
-    """Top-of-page breadcrumb. With the nav bar gone this is the only way back
-    to the root from a sub-page, so every generated page carries one."""
     parts = ['<a href="/">msaunders.dev</a>']
     for label, href in trail:
         parts.append('<span class="crumb__sep">/</span>')
@@ -60,25 +39,11 @@ ASSETS = ("css/site.css", "js/site.js", "js/cosmos.js", "js/install.js",
           "files/docs/matthew-saunders-resume.pdf")
 
 
-#  The site's top bar over the cosmos.js tool
-# ---------------------------------------------------------------------------
-# pages/projects/cosmos/ is a copy of the tool's own web/ directory, re-synced
-# whenever that repo changes. The bar over it belongs to this site: it carries a
-# link home, which upstream cannot, since its folder also opens over file://
-# where "/" means nothing.
-#
-# So this replaces upstream's <header class="bar"> when there is one and adds
-# the bar when there is not. Markup and style both live here, so no upstream
-# file drifts. Nothing in the bar wraps: the repo link truncates instead, so
-# the bar keeps the one height the tool is shortened by.
+#top bar for the cosmos.js tool
+#pages/projects/cosmos is a copy of the tool's web folder, so this puts my bar back on after every copy
 
 COSMOS_BAR_CSS = """<style>
-/* The site's bar over the tool. Added by tools/build_pages.py; not part of
-   upstream cosmos.js, which as of its bar removal knows nothing about one.
-   Hence --site-bar-h rather than the old --bar-h: that token went with the
-   markup, and the height is the site's own business now. color-scheme says
-   the page is dark already, as every page of the site does, so a phone
-   browser's automatic dark mode leaves its borders alone (see /css/site.css). */
+/* my top bar, tools/build_pages.py adds it */
 :root { --site-bar-h: 40px; color-scheme: dark; }
 .site-bar {
   display: flex; align-items: center; flex-wrap: nowrap;
@@ -86,18 +51,8 @@ COSMOS_BAR_CSS = """<style>
   padding: 0 20px;
   border-bottom: 1px solid var(--line);
 }
-/* The tool is exactly one window tall (.app is 100dvh) and turns the page's
-   scroll off, so under this bar its bottom 40px would sit past the window's
-   edge with no way to reach them. The app gives the bar's height back. Only
-   where app.css lays the tool out across one screen: this query is the exact
-   complement of its (max-width: 900px), so a fractional width from zoom or
-   display scaling cannot fall between the two, and written the long way so
-   Safari before 16.4 reads it too. At 900 and under the panels stack, the page
-   scrolls again, and the bar just sits on top.
-
-   40px is --site-bar-h, written out: a var() would make the dvh line valid to
-   a browser without dvh, which would then drop it at use rather than parse and
-   keep the vh line before it. */
+/* the tool fills the whole window so this makes room for the bar
+   40px is typed out because a var breaks the vh backup */
 @media not all and (max-width: 900px) {
   .app { height: calc(100vh - 40px); height: calc(100dvh - 40px); }
 }
@@ -107,9 +62,7 @@ COSMOS_BAR_CSS = """<style>
   padding: 5px 2px; flex: none;
   transition: color .15s;
 }
-/* Drawn, not typed, like the arrow in the Crucible and tiny bars: a "<-" is
-   whatever the font makes of it, and Paper Mono makes ligatures of arrows. A
-   path is the same in every face. */
+/* drawn because the font turns <- into something else */
 .site-bar__back svg {
   width: 14px; height: 14px; display: block;
   fill: none; stroke: currentColor; stroke-width: 1.5;
@@ -120,11 +73,10 @@ COSMOS_BAR_CSS = """<style>
   font: 500 15px/15px var(--font); color: var(--fg);
   letter-spacing: 0; margin: 0; flex: none;
 }
-/* The mark is markup rather than ::before so its tilde can be lifted: Paper
-   Mono sets the tilde under the slash's middle (see .tilde in /css/site.css). */
+/* ~ sits low in this font */
 .site-bar__mark { color: var(--fg-3); }
 .site-bar__tilde { position: relative; top: -0.09375em; }
-/* Truncates rather than wraps, so the bar keeps its height on a narrow window. */
+/* gets cut off instead of wrapping */
 .site-bar__repo {
   font: 400 12px/15px var(--font); color: var(--fg-3);
   text-decoration: none; transition: color .15s;
@@ -142,21 +94,18 @@ COSMOS_BAR = """<header class="site-bar">
 </header>
 """
 
-# Keeps Firefox's Night Mode (Dark Reader) from recoloring the tool, as on every
-# other page of the site; see the same line in index.html. Upstream does not
-# carry it, so it goes in with the bar.
+#stops dark reader from recoloring it
 COSMOS_LOCK = '<meta name="darkreader-lock">\n'
 
-# Upstream's own bar, however much whitespace it carries around it, and the
-# three things this script writes, so a rerun replaces them instead of stacking.
+#finds the tool's own bar and anything this already added so nothing gets added twice
 UPSTREAM_BAR = re.compile(r'<header class="bar">.*?</header>\s*', re.S)
 OWN_BAR = re.compile(r'<header class="site-bar">.*?</header>\s*', re.S)
-OWN_CSS = re.compile(r'<style>\s*/\* The site\'s bar over the tool\..*?</style>\s*', re.S)
+OWN_CSS = re.compile(r'<style>\s*/\* my top bar.*?</style>\s*', re.S)
 OWN_LOCK = re.compile(re.escape(COSMOS_LOCK))
 
 
+#puts the bar on the cosmos page
 def cosmos_bar():
-    """Give the hosted copy of the cosmos.js tool this site's top bar."""
     path = os.path.join(ROOT, "pages", "projects", "cosmos", "index.html")
     if not os.path.exists(path):
         print("  cosmos page: not present, skipped")
@@ -165,9 +114,7 @@ def cosmos_bar():
         html = fh.read()
     before = html
 
-    # Take out whatever is there: upstream's bar, and any bar an earlier run
-    # of this script left. Re-injecting rather than skipping is what lets the
-    # markup above be edited; a presence check would freeze the old copy.
+    #take the old one out first so changes up there show up
     had_upstream = bool(UPSTREAM_BAR.search(html))
     html = UPSTREAM_BAR.sub("", html, count=1)
     html = OWN_BAR.sub("", html, count=1)
@@ -177,8 +124,7 @@ def cosmos_bar():
     if "<body>\n" not in html or "</head>" not in html or "<head>\n" not in html:
         print("  pages/projects/cosmos/index.html       SHAPE CHANGED, bar NOT added")
         return
-    # Early in the head, behind the charset where upstream has one first, so the
-    # lock is there before Dark Reader has drawn anything.
+    #right after the charset so dark reader sees it early
     charset = '<head>\n<meta charset="utf-8">\n'
     if charset in html:
         html = html.replace(charset, charset + COSMOS_LOCK, 1)
@@ -196,18 +142,12 @@ def cosmos_bar():
         "replaced upstream's" if had_upstream else "written"))
 
 
-# The tool links its CSS and JS by relative paths that stay the same from one
-# sync to the next, so a browser that cached them without being told to check
-# again (the local preview never told it, until serve.py sent Cache-Control)
-# runs the new page on the old scripts. Stamped with their content hashes, like
-# every other page's assets, a re-sync changes the URLs. The font is left
-# alone: app.css asks for it by its plain URL, and the preload has to match that
-# exactly or the font downloads twice.
+#puts a hash on the tool's css and js links so browsers get the new ones
+#not the font, it has to match app.css or it downloads twice
 COSMOS_ASSET = re.compile(r'(?P<attr>href|src)="(?P<path>(?:css|js)/[^"?]+)(?:\?v=[0-9a-f]+)?"')
 
 
 def stamp_cosmos():
-    """Stamp the cosmos.js tool's CSS and JS URLs with their content hashes."""
     base = os.path.join(ROOT, "pages", "projects", "cosmos")
     path = os.path.join(base, "index.html")
     if not os.path.exists(path):
@@ -228,23 +168,14 @@ def stamp_cosmos():
         "stamped" if after != before else "stamps already current"))
 
 
-# ---------------------------------------------------------------------------
+#puts a hash on every css, js, icon and resume link so browsers get the new one when it changes
 def stamp_assets():
-    """Append a content hash to every asset URL in every page.
-
-    A browser holding a cached copy keeps serving it against fresh HTML until
-    its TTL expires. Changing a header cannot evict what is already cached;
-    changing the URL can, so the hash is what rescues a stale visitor.
-    """
     vers = {}
     for a in ASSETS:
         with open(os.path.join(ROOT, a), "rb") as fh:
             vers[a] = hashlib.md5(fh.read()).hexdigest()[:8]
 
-    # A project page links its own files by the short URL it is served at
-    # (/tiny/css/tiny.css), which _redirects rewrites to the file under
-    # pages/projects/. Matching only the repo path left those links on
-    # whatever hash they were first given, so both spellings are stamped.
+    #project pages use the short url (/tiny/css/tiny.css) so look for both
     names = {a: a for a in ASSETS}
     for a in ASSETS:
         short = re.match(r"pages/projects/(.+)$", a)
@@ -261,10 +192,7 @@ def stamp_assets():
     touched = 0
     clone = os.path.join(ROOT, "pages", "projects", "tiny", "web")
     for root, dirs, files in os.walk(ROOT):
-        # The tiny clone is a Rust checkout: a build directory of tens of
-        # thousands of files and not a page among them. Pruned here so the walk
-        # never goes into it, rather than skipped once it is already inside,
-        # and .git and the asset folders with it, which hold no pages either.
+        #skip the tiny clone, it's thousands of files and none of them are pages
         dirs[:] = [d for d in dirs
                    if d not in (".git", "assets") and os.path.join(root, d) != clone]
         for f in files:
@@ -283,16 +211,13 @@ def stamp_assets():
 
 
 def page(path, *, title, desc, body, canonical, trail=(), noindex=False):
-    html = f'''<!-- Generated by tools/build_pages.py. Do not hand-edit: edit the
-     matching body constant in that script and re-run it. index.html is the
-     exception, it is written by hand and only has its asset URLs stamped. -->
+    html = f'''<!-- made by tools/build_pages.py, change it in there -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Keeps Firefox's Night Mode (Dark Reader) from recoloring a page that is
-     dark already; see the same line in index.html. -->
+<!-- stops dark reader from recoloring the page, it's already dark -->
 <meta name="darkreader-lock">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -307,9 +232,7 @@ def page(path, *, title, desc, body, canonical, trail=(), noindex=False):
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://msaunders.dev/files/images/og.png">
 <meta name="twitter:card" content="summary">
-<!-- The stylesheet only asks for the font once it has parsed, and the
-     planetarium sizes itself against the font it finds, so start the
-     fetch alongside the CSS rather than after it. -->
+<!-- load the font early, the planets are sized off it -->
 <link rel="preload" href="/fonts/paper-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 </head>
@@ -335,9 +258,7 @@ def page(path, *, title, desc, body, canonical, trail=(), noindex=False):
     print(f"  {path:36s} {len(html):>7,} bytes")
 
 
-# ==================================================================
-#  MISC  (hobbies + gallery, one page)
-# ==================================================================
+#misc
 MISC = """
   <section class="hero">
     <div class="wrap">
@@ -383,7 +304,7 @@ MISC = """
         </p>
       </div>
 
-      <!-- Template entry. Duplicate one of these per image.
+      <!-- copy one of these for each image
       <div class="shots" style="margin-top:30px">
         <figure class="shot" data-zoom>
           <img src="/files/images/gallery/example.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Describe the image">
@@ -396,9 +317,7 @@ MISC = """
 """
 
 
-# ==================================================================
-#  MISC holding screen  (served while MISC_LIVE is False)
-# ==================================================================
+#misc while it's under construction
 MISC_SOON = """
   <section class="hero">
     <div class="wrap">
@@ -411,9 +330,7 @@ MISC_SOON = """
 """
 
 
-# ==================================================================
-#  404
-# ==================================================================
+#404
 NOTFOUND = """
   <section class="hero">
     <div class="wrap">
@@ -428,9 +345,7 @@ NOTFOUND = """
 """
 
 
-# ==================================================================
-#  BUILD
-# ==================================================================
+#run everything
 if __name__ == "__main__":
     print("building pages...")
     page("pages/misc/index.html", title="Misc / Matthew Saunders",

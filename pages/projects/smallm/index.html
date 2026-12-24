@@ -3,27 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Keeps Firefox's Night Mode (Dark Reader) from recoloring a page that is
-     dark already; see the same line in /index.html. -->
+<!-- stops dark reader from recoloring the page -->
 <meta name="darkreader-lock">
 <title>SmaLLM</title>
 <link rel="canonical" href="https://msaunders.dev/smallm/">
-<meta name="description" content="A small, fast LLM inference engine for GGUF models on low-power hardware. One binary of 2.2 to 4.0 MB, no dependencies. Open source.">
+<meta name="description" content="A small, fast LLM inference engine for GGUF models on low-power hardware. One binary of 3.8 to 7.9 MB, no dependencies. Open source.">
 <link rel="icon" href="/files/images/favicon.svg?v=fabe8c0c" type="image/svg+xml">
 <link rel="icon" href="/files/images/favicon.png?v=0f31fbf3" sizes="any">
-<!-- Same self-hosted face as the rest of the site, so a visitor arriving from
-     msaunders.dev already has it cached. -->
+<!-- load the font early -->
 <link rel="preload" href="/fonts/paper-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/smallm/css/smallm.css?v=9728ce5c">
+<link rel="stylesheet" href="/smallm/css/smallm.css?v=c0a97613">
 </head>
 <body>
 
-<!-- The red rain behind the page, drawn by js/rain.js. Decorative: hidden
-     from screen readers and never in the way of a click. -->
+<!-- red rain, js/rain.js draws it -->
 <canvas class="rain" id="rain" aria-hidden="true"></canvas>
 
-<!-- Top bar: a back control, the wordmark, and a link to the repo, the same
-     as the bars over Crucible and tiny. -->
+<!-- top bar -->
 <header class="bar">
   <a class="bar__back" href="/" aria-label="Back to msaunders.dev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg></a>
   <a class="bar__name" href="/"><span class="bar__mark"><span class="tilde">~</span>/</span>SmaLLM</a>
@@ -33,33 +29,21 @@
 
 <main class="hero">
   <div class="hero__head">
-    <!-- The mark and the title read as one unit, so they share a row, as on
-         the Crucible and tiny pages. The mark is two bars, a tall white one
-         and a short red one. Decorative, so hidden from screen readers. -->
+    <!-- logo and title -->
     <div class="hero__unit">
       <span class="mark" aria-hidden="true"><span class="mark__tall"></span><span class="mark__short"></span></span>
       <h1 class="hero__title">SmaLLM</h1>
     </div>
-    <!-- The first line of the repo's description. -->
+    <!-- same line as the github description -->
     <p class="hero__line">A small, fast LLM inference engine for low-power hardware.</p>
   </div>
 
-  <!-- Download, and under it the same installs the repo's README gives, for
-       people who would rather stay in the terminal. The commands are in the
-       markup, not the script, so they are still readable and selectable with
-       scripting off. -->
+  <!-- download button and install commands, same as the readme -->
   <div class="get">
     <a class="btn" href="https://github.com/mattsaund/SmaLLM"
        target="_blank" rel="noopener">Download on GitHub</a>
 
-    <!-- The platform marks are the Simple Icons outlines (CC0), inline rather
-         than fetched: six files for six 18px glyphs is six round trips, and
-         inline they take the color from the stylesheet. Two are cut down to
-         what 18px can show, as on tiny's page: OpenBSD's fish is filled in,
-         and NetBSD's flag goes without the name across its pole.
-
-         Each line uses what its system comes with, as in the README: curl, or
-         the BSDs' own fetch and ftp. -->
+    <!-- icons are from simple icons (CC0), openbsd and netbsd are simplified so they show up this small -->
     <div class="cmd">
       <p class="cmd__label">Or use this command in terminal</p>
 
@@ -81,7 +65,7 @@
         <div class="cmd__os" aria-hidden="true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.682 2.406c-.001-.149-.097-.187-.24-.189h-.25v.659h.108v-.282h.102l.17.282h.122l-.184-.29c.102-.012.175-.065.172-.18zm-.382.096v-.193h.13c.06-.002.145.011.143.089.005.09-.08.107-.153.103h-.12zM21.851 1.49c1.172 1.171-2.077 6.319-2.626 6.869-.549.548-1.944.044-3.115-1.128-1.172-1.171-1.676-2.566-1.127-3.115.549-.55 5.697-3.798 6.868-2.626zM1.652 6.61C.626 4.818-.544 2.215.276 1.395c.81-.81 3.355.319 5.144 1.334A11.003 11.003 0 0 0 1.652 6.61zm18.95.418a10.584 10.584 0 0 1 1.368 5.218c0 5.874-4.762 10.636-10.637 10.636C5.459 22.882.697 18.12.697 12.246.697 6.371 5.459 1.61 11.333 1.61c1.771 0 3.441.433 4.909 1.199-.361.201-.69.398-.969.574-.428-.077-.778-.017-.998.202-.402.402-.269 1.245.263 2.2.273.539.701 1.124 1.25 1.674.103.104.208.202.315.297 1.519 1.446 3.205 2.111 3.829 1.486.267-.267.297-.728.132-1.287.167-.27.35-.584.538-.927zm2.814-5.088c-.322 0-.584.266-.584.595s.261.595.584.595c.323 0 .584-.266.584-.595s-.261-.595-.584-.595zm0 1.087c-.252 0-.457-.22-.457-.492s.204-.492.457-.492c.252 0 .457.22.457.492s-.204.492-.457.492z"/></svg>
         </div>
-        <!-- DragonFly BSD's line as well, which Simple Icons has no mark for. -->
+        <!-- dragonfly uses this one too but there's no icon for it -->
         <div class="cmd__box">
           <code class="cmd__text" id="install-freebsd">fetch -qo - https://raw.githubusercontent.com/mattsaund/SmaLLM/main/install.sh | sh</code>
           <button class="cmd__copy" type="button" data-copy="install-freebsd"
@@ -119,24 +103,14 @@
       </div>
 
       <p class="cmd__note" id="cmd-note" role="status" aria-live="polite"></p>
-      <!-- Laid over the status line's row rather than given one, so nothing
-           moves for it; see .cmd__sizes. From SmaLLM's README, for 0.8.2:
-           the release binaries, the smallest of each system to the largest,
-           GPU builds included. -->
-      <p class="cmd__sizes">Binary size: macOS 3.83 to 4.77 MB, Linux 2.88 to 5.02 MB, Windows 4.10 to 5.28 MB</p>
+      <!-- sizes from the readme, 0.8.4 -->
+      <p class="cmd__sizes">Binary size: macOS 4.88 to 6.11 MB, Linux 3.80 to 6.47 MB, Windows 5.21 to 6.75 MB, BSDs 4.79 to 7.46 MB</p>
     </div>
   </div>
 </main>
 
-<!-- SmaLLM against llama.cpp and Ollama: size and memory, then speed in a
-     column for each kind of hardware. Every figure is from SmaLLM's
-     docs/BENCHMARKS.md for 0.8.2, which says how each was measured: the sizes are 0.8.2's, and
-     speed and memory were measured for 0.7.8. The fine print carries the
-     conditions, and says so where SmaLLM is behind. SmaLLM's row is the red
-     one in every cell, and each gain is against the closer of the other
-     two. The bars only picture the numbers beside them, so they are hidden
-     from screen readers. --w is each bar's length against the longest of
-     the three. -->
+<!-- numbers are from docs/BENCHMARKS.md in the smallm repo
+     sizes are 0.8.4, speed and memory are 0.7.8. --w is how long the bar is -->
 <section class="specs" aria-labelledby="specs-title">
   <h2 class="specs__title" id="specs-title">Against llama.cpp and Ollama</h2>
 
@@ -145,17 +119,17 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">Size</h4>
-        <p class="note__gain">5.8x smaller</p>
+        <p class="note__gain">4.8x smaller</p>
       </div>
       <p class="note__what">The whole program: chat, server and downloader, in one file.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 4.22%">
+        <div class="note__row is-win" style="--w: 5.51%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">4.64 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">6.06 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
-        <div class="note__row" style="--w: 24.55%">
+        <div class="note__row" style="--w: 26.36%">
           <dt>llama.cpp</dt>
-          <dd><span class="note__val">27 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">29 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 100%">
           <dt>Ollama</dt>
@@ -435,7 +409,7 @@
   <a href="https://github.com/mattsaund/SmaLLM" target="_blank" rel="noopener">github.com/mattsaund/SmaLLM</a>
 </footer>
 
-<script src="/smallm/js/rain.js?v=8b35dc47" defer></script>
-<script src="/js/install.js?v=c18a5198" defer></script>
+<script src="/smallm/js/rain.js?v=26f7ec2f" defer></script>
+<script src="/js/install.js?v=184eeca2" defer></script>
 </body>
 </html>

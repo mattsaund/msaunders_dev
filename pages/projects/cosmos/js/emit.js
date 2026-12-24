@@ -1,108 +1,31 @@
-/* ============================================================
-   cosmos.js : code emitters
-
-   Turns the current settings into a standalone program in Python
-   or JavaScript that draws the same planet the preview is drawing.
-   Both exports are self-contained: no imports beyond the standard
-   library, no dependency on this app.
-
-   Only what the settings actually use gets written out. A smooth
-   moon with no rings emits neither the bisection search nor the
-   ring compositing, so the file stays readable instead of shipping
-   every branch of the renderer.
-
-   Emitted lines are kept to 77 characters at most. That is partly
-   so the exported file reads well anywhere, and partly because the
-   source pane sizes its type so the longest line fits its column
-   (see .src in app.css): one longer line would shrink the type for
-   every planet, or set the pane scrolling sideways.
-
-   Three things must hold or the exports drift away from the preview:
-     - every number is written out in full, so it reads back in both
-       languages as exactly the double the preview drew with. Rounded
-       to look tidy, a constant moves a glyph here and there
-     - derived seeds are computed HERE and baked in as literals, so
-       neither language has to reproduce JavaScript's int32 xor
-     - Python rounds half to even, JavaScript rounds half up, so the
-       ramp index uses int(x + 0.5) rather than round(x)
-
-   ------------------------------------------------------------
-   HOW TO READ THIS FILE
-   Each emitter builds up an array of source lines and joins it at
-   the end, so reading python() from top to bottom reads the
-   generated program from top to bottom. The `if (p.rock)` and
-   `if (p.rings)` blocks are the parts only some planets need.
-
-   Nothing here parses or rewrites the renderer. The exported code
-   is a hand-written second copy of it, which is the trade: the
-   output stays readable enough to paste into a project, at the
-   cost of having to be kept in step by hand.
-
-   ADDING A TEXTURE
-   The albedo function exists three times over, once live and once
-   per export, so all of these change together:
-
-     1. planet.js  TEXTURES.<name>       the live preview
-     2. emit.js    texturePy()           the Python export
-     3. emit.js    textureJs()           the JavaScript export
-     4. emit.js    parts()               which feature tables it needs
-     5. app.js     SPEC texture options  so it can be picked
-
-   Randomize needs nothing: it picks from Cosmos.TEXTURES, so a
-   texture that exists can come up by chance.
-
-   Nothing throws if one is missed. The export simply stops matching
-   the preview, and only a careful look at both will say so.
-
-   Removing one is the same five places, plus two that only matter
-   when a name stops existing:
-
-     6. planet.js  defaults().texture     if it was the opening one
-     7. planet.js  build()'s fall-through if it was the fallback
-   ============================================================ */
+//makes the python and js versions of the planet
+//it's a hand written copy of planet.js so change both
+//keep the lines it writes under 78 letters or the code pane shrinks
+//new textures go in TEXTURES in planet.js, texturePy, textureJs and parts in here, and the list in app.js
 var Emit = (function () {
   'use strict';
 
-  /* --- literals --------------------------------------------- */
-
-  /* A float, written with exactly as many digits as it takes to read back as
-     the same double, which JavaScript's own number formatting already does.
-     Values from the sliders come out short (app.js keeps them to six
-     places); the few worked out in build() come out long, and have to: any
-     rounding here and the export draws a slightly different planet.
-
-     The trailing ".0" is not decoration: it keeps a value that happens to
-     land on a whole number reading as a float in both languages. */
+  //writes every digit so it matches the preview exactly
   function n(v) {
     var s = String(v);
     return s.indexOf('.') === -1 && s.indexOf('e') === -1 ? s + '.0' : s;
   }
-  /* An integer: counts, grid sizes, seeds. */
+  //whole numbers
   function i(v) { return String(Math.round(v)); }
 
-  /* `code` with `note` as a trailing comment, lined up on column `col` when
-     the code leaves room for it, and three spaces after the code when not.
-     Exact literals vary in length, so a fixed run of spaces would leave the
-     comments ragged. */
+  //puts a comment after the code and lines it up
   function noted(code, note, col) {
     return code + new Array(Math.max(3, col - code.length) + 1).join(' ') + note;
   }
 
-  /* The ring gaps as a literal list of pairs, read off the body rather than
-     typed out again here, so the gaps have one definition behind all three
-     programs. `pair` holds the brackets for one pair: '()' for Python, '[]'
-     for JavaScript. The outside is a list in both, so a ring system with a
-     single gap would still come out as a list of pairs. */
+  //ring gaps, () for python and [] for js
   function gapList(gaps, pair) {
     return '[' + gaps.map(function (g) {
       return pair[0] + n(g[0]) + ', ' + n(g[1]) + pair[1];
     }).join(', ') + ']';
   }
 
-  /* The seeds the renderer derives with xor. JavaScript's ^ works on int32 and
-     can hand back a negative number, which the PRNG then reads as unsigned;
-     Python's ^ never does. Resolving them here means the exported code just
-     sees a plain positive integer. */
+  //done here because js can make these negative and python can't
   function seeds(c) {
     return {
       craters: (c.seed >>> 0),
@@ -114,9 +37,7 @@ var Emit = (function () {
     };
   }
 
-  /* Which pieces this configuration actually needs. Each flag switches out
-     both a table and the code that reads it, which is why a smooth ringless
-     moon exports a file roughly half the length of a lumpy ringed one. */
+  //what this planet needs, anything else gets left out
   function parts(c) {
     var t = c.texture;
     return {
@@ -128,17 +49,13 @@ var Emit = (function () {
     };
   }
 
-  /* ---------------------------------------------------------- *
-     Python
-     ---------------------------------------------------------- */
-  /* Takes the settings and the body built from them: the frame size and the
-     bounding radius are worked out during Cosmos.build(), and are baked in
-     rather than recomputed by the export. Returns the finished source. */
+  //python
+  //c is the settings, b is the planet made from them
   function python(c, b) {
     var s = seeds(c), p = parts(c), L = [];
     var rgb = hexToRgb(c.color);
 
-    /* -- docstring, imports, and every constant this planet needs -- */
+    //top of the file and the constants
     L.push('#!/usr/bin/env python3');
     L.push('"""');
     L.push('ASCII ' + c.texture + ' planet, generated by cosmos.js.');
@@ -148,7 +65,7 @@ var Emit = (function () {
     L.push('"""');
     L.push('import math, sys, time');
     L.push('');
-    var COL = 28;   // where the comments on the constants line up
+    var COL = 28; //column the comments line up on
     L.push('RAMP = "' + Cosmos.RAMP + '"');
     L.push('COLS, ROWS = ' + i(b.cols) + ', ' + i(b.rows));
     L.push('# Half the frame\'s width and height, in body radii.');
@@ -170,7 +87,7 @@ var Emit = (function () {
     L.push('LIGHT = (' + n(Cosmos.LIGHT[0]) + ', ' + n(Cosmos.LIGHT[1]) + ', ' + n(Cosmos.LIGHT[2]) + ')');
     L.push('');
     L.push('');
-    /* -- the PRNG, shared by everything that scatters -- */
+    //random
     L.push('def rng(seed):');
     L.push('    """Linear congruential generator, matching the JavaScript original');
     L.push('    exactly: the mask is what JavaScript\'s >>> 0 does for free."""');
@@ -185,7 +102,7 @@ var Emit = (function () {
     L.push('');
     L.push('');
 
-    /* -- the scatter helpers, only the ones this planet calls -- */
+    //scatter functions, just the ones it uses
     if (p.craters || p.maria) {
       L.push('def features(seed, count, r_min, r_span):');
       L.push('    """Surface blobs as unit vectors plus a cosine radius, so a lookup');
@@ -238,14 +155,12 @@ var Emit = (function () {
       L.push('');
     }
 
-    /* -- the feature tables themselves, built once at import -- */
+    //craters and cracks
     if (p.craters) L.push('CRATERS = features(' + s.craters + ', ' + i(c.craters) + ', 0.15, 0.20)');
     if (p.maria)   L.push('MARIA   = features(' + s.maria + ', 5, 0.40, 0.26)');
     if (p.cracks)  L.push('CRACKS  = circles(' + s.cracks + ', 8, 0.046, 0.042)');
     if (p.rock) {
-      /* The amplitudes are worked out from LUMP in the export itself, the
-         same multiplication build() does, so they match to the last bit
-         without carrying seventeen digits each. */
+      //multiplied in the export so it matches exactly
       L.push('SHAPE   = lobes(' + s.shape + ', 5, 0.105 * LUMP, 0.075 * LUMP, 0.50)');
       L.push('FACETS  = lobes(' + s.facets + ', 14, 0.034 * LUMP, 0.042 * LUMP, 0.45)');
       L.push('KNOBS   = lobes(' + s.knobs + ', 24, 0.018 * LUMP, 0.036 * LUMP, 0.45)');
@@ -254,14 +169,14 @@ var Emit = (function () {
     L.push('');
     L.push('');
 
-    /* -- the albedo function for this one texture -- */
+    //texture
     L.push('def texture(bx, by, bz, la, lo):');
     L.push('    """Albedo at a point on the surface, around 1.0."""');
     L.push(texturePy(c.texture));
     L.push('');
     L.push('');
 
-    /* -- the surface shape, for a lumpy body only -- */
+    //shape, just for lumpy ones
     if (p.rock) {
       L.push('def radius(bx, by, bz):');
       L.push('    """Direction-varying radius. Powers are written out as products:');
@@ -285,7 +200,7 @@ var Emit = (function () {
       L.push('');
     }
 
-    /* -- one frame: the same per-glyph loop as Cosmos.render -- */
+    //one frame, same loop as Cosmos.render
     L.push('def frame(angle):');
     L.push('    """One frame, as a string of ROWS lines."""');
     L.push('    ct, st = math.cos(TILT), math.sin(TILT)');
@@ -406,7 +321,7 @@ var Emit = (function () {
     L.push('    return "\\n".join(rows)');
     L.push('');
     L.push('');
-    /* -- driver: animates in the terminal, or --once for a still -- */
+    //plays in the terminal, --once does one frame
     L.push('def main():');
     L.push('    tint = "\\x1b[38;2;%d;%d;%dm" % COLOR');
     L.push('    if "--once" in sys.argv:');
@@ -431,16 +346,7 @@ var Emit = (function () {
     return L.join('\n') + '\n';
   }
 
-  /* The albedo functions from planet.js, hand-ported to Python, as a block of
-     indented lines ready to drop inside `def texture(...)`.
-
-     These have to stay in step with TEXTURES over there. Nothing checks, and
-     a drift shows up only as an export that draws a slightly different planet
-     from the one on the screen beside it.
-
-     An unknown texture falls through to rock, the same way build() does over
-     in planet.js. Neither is reachable from the UI, which only ever offers the
-     five that exist. */
+  //textures from planet.js in python, change both
   function texturePy(kind) {
     if (kind === 'ice') return [
       '    a = 1.00',
@@ -513,22 +419,18 @@ var Emit = (function () {
     ].join('\n');
   }
 
-  /* ---------------------------------------------------------- *
-     JavaScript
-     ---------------------------------------------------------- */
-  /* Same contract as python() above, and deliberately the same shape: the two
-     read down the page in step, so a change to one is easy to mirror in the
-     other. */
+  //javascript
+  //same order as the python one so it's easy to keep them the same
   function javascript(c, b) {
     var s = seeds(c), p = parts(c), L = [];
 
-    /* -- header comment, and every constant this planet needs -- */
+    //top of the file and the constants
     L.push('/* ASCII ' + c.texture + ' planet, generated by cosmos.js.');
     L.push('');
     L.push('   Self-contained: no imports, no dependencies. In a browser it appends');
     L.push('   a <pre> to the page and animates it. Under Node it prints one frame.');
     L.push('*/');
-    var COL = 34;   // where the comments on the constants line up
+    var COL = 34; //column the comments line up on
     L.push('var RAMP = "' + Cosmos.RAMP + '";');
     L.push('var COLS = ' + i(b.cols) + ', ROWS = ' + i(b.rows) + ';');
     L.push('// Half the frame\'s width and height, in body radii.');
@@ -549,7 +451,7 @@ var Emit = (function () {
     L.push('// The key light, upper left and toward the viewer.');
     L.push('var LIGHT = [' + n(Cosmos.LIGHT[0]) + ', ' + n(Cosmos.LIGHT[1]) + ', ' + n(Cosmos.LIGHT[2]) + '];');
     L.push('');
-    /* -- the PRNG, shared by everything that scatters -- */
+    //random
     L.push('/* Linear congruential generator: same seed, same craters, every run. */');
     L.push('function rng(seed) {');
     L.push('  var s = seed >>> 0;');
@@ -560,7 +462,7 @@ var Emit = (function () {
     L.push('}');
     L.push('');
 
-    /* -- the scatter helpers, only the ones this planet calls -- */
+    //scatter functions, just the ones it uses
     if (p.craters || p.maria) {
       L.push('/* Surface blobs as unit vectors plus a cosine radius, so a lookup is a');
       L.push('   dot product instead of inverse trig for every glyph. */');
@@ -606,7 +508,7 @@ var Emit = (function () {
       L.push('');
     }
 
-    /* -- the feature tables themselves, built once at load -- */
+    //craters and cracks
     if (p.craters) L.push('var CRATERS = features(' + s.craters + ', ' + i(c.craters) + ', 0.15, 0.20);');
     if (p.maria)   L.push('var MARIA = features(' + s.maria + ', 5, 0.40, 0.26);');
     if (p.cracks)  L.push('var CRACKS = circles(' + s.cracks + ', 8, 0.046, 0.042);');
@@ -617,14 +519,14 @@ var Emit = (function () {
       L.push('var ELONG = 0.24 * LUMP;');
     }
     L.push('');
-    /* -- the albedo function for this one texture -- */
+    //texture
     L.push('/* Albedo at a point on the surface, around 1.0. */');
     L.push('function texture(bx, by, bz, la, lo) {');
     L.push(textureJs(c.texture));
     L.push('}');
     L.push('');
 
-    /* -- the surface shape, for a lumpy body only -- */
+    //shape, just for lumpy ones
     if (p.rock) {
       L.push('/* Direction-varying radius. Powers are written as products: Math.pow');
       L.push('   here would run a million times per frame. */');
@@ -647,7 +549,7 @@ var Emit = (function () {
       L.push('');
     }
 
-    /* -- one frame: the same per-glyph loop as Cosmos.render -- */
+    //one frame, same loop as Cosmos.render
     L.push('/* One frame, as a string of ROWS lines. */');
     L.push('function frame(angle) {');
     L.push('  var ct = Math.cos(TILT), st = Math.sin(TILT);');
@@ -772,13 +674,12 @@ var Emit = (function () {
     L.push('  return out.join("\\n");');
     L.push('}');
     L.push('');
-    /* -- driver: animates in a browser, prints one frame under Node -- */
+    //plays in a browser, prints one frame in node
     L.push('/* Browser driver. Give it a <pre> and it runs on wall-clock time,');
     L.push('   redrawing about 30 times a second like the Python version: the art');
     L.push('   moves in whole glyphs, so drawing it more often is mostly wasted. */');
     L.push('function animate(el) {');
-    /* Paper Mono first, since COLS was worked out against its glyph, with a
-       plain monospace behind it for anyone who does not have the font. */
+    //paper mono first since that's what COLS was measured with
     L.push('  el.style.font = \'12px/1 "Paper Mono", monospace\';');
     L.push('  el.style.color = COLOR;');
     L.push('  el.style.whiteSpace = "pre";');
@@ -801,8 +702,7 @@ var Emit = (function () {
     return L.join('\n') + '\n';
   }
 
-  /* The same five again in JavaScript. Same warning as texturePy: this is a
-     hand-kept copy of TEXTURES in planet.js, not a translation of it. */
+  //textures from planet.js in js, change both
   function textureJs(kind) {
     if (kind === 'ice') return [
       '  var a = 1.00, i, c, d;',
@@ -873,14 +773,11 @@ var Emit = (function () {
     ].join('\n');
   }
 
-  /* "#rrggbb" -> [r, g, b]. Only the Python export wants this: it tints its
-     output with an ANSI truecolor escape, which takes three numbers, where the
-     JavaScript export hands the hex straight to CSS. */
+  //#rrggbb to [r, g, b], just for the python one
   function hexToRgb(hex) {
     var h = hex.replace('#', '');
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
   }
 
-  /* Both take (cfg, body) and return a complete program as a string. */
   return { python: python, javascript: javascript };
 })();

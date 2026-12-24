@@ -3,25 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Keeps Firefox's Night Mode (Dark Reader) from recoloring a page that is
-     dark already; see the same line in /index.html. -->
+<!-- stops dark reader from recoloring the page -->
 <meta name="darkreader-lock">
 <title>Crucible</title>
 <link rel="canonical" href="https://msaunders.dev/crucible/">
 <meta name="description" content="An all in one local AI workshop: experts that answer and write software, and models you can make and measure, on your own hardware. Open source.">
 <link rel="icon" href="/files/images/favicon.svg?v=fabe8c0c" type="image/svg+xml">
 <link rel="icon" href="/files/images/favicon.png?v=0f31fbf3" sizes="any">
-<!-- Same self-hosted face the rest of the site uses, so a visitor arriving from
-     msaunders.dev already has it cached. The flame is measured in glyphs, so it
-     wants the font in hand before first paint rather than after it. -->
+<!-- load the font early, the flame is sized off it -->
 <link rel="preload" href="/fonts/paper-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/crucible/css/crucible.css?v=444f7df0">
+<link rel="stylesheet" href="/crucible/css/crucible.css?v=e4343e9f">
 </head>
 <body>
 
-<!-- Top bar: back, wordmark, repo link, laid out like the one over the
-     cosmos.js tool. The arrow is drawn rather than typed, because as a
-     character it came out differently in each page's font. -->
+<!-- top bar -->
 <header class="bar">
   <a class="bar__back" href="/" aria-label="Back to msaunders.dev"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg></a>
   <a class="bar__name" href="/"><span class="bar__mark"><span class="tilde">~</span>/</span>Crucible</a>
@@ -32,33 +27,20 @@
 <main>
 
 <section class="hero">
-  <!-- The flame and the title read as one unit, so they share a row and the
-       line under them sits under the pair rather than under either one. The
-       pair and its line are one block, so the hero's gap stays between that
-       block and the downloads. -->
+  <!-- flame and title -->
   <div class="hero__head">
     <div class="hero__unit">
-      <!-- Filled by js/flame.js. Decorative: the page says nothing the flame is
-           needed to read, and a screen reader announcing a field of punctuation
-           would be noise. -->
+      <!-- js/flame.js draws this -->
       <pre class="flame" id="flame" aria-hidden="true"></pre>
       <h1 class="hero__title">Crucible</h1>
     </div>
-    <!-- The same line the README, the installers and crucible --help carry. -->
+    <!-- same line as the readme -->
     <p class="hero__line">An all in one local AI workshop.</p>
   </div>
 
-  <!-- One button per platform, each straight to that platform's file in the
-       newest release: GitHub answers /releases/latest/download/<name> with
-       whichever release is newest, so these never need a version in them.
-       A fourth goes to the repo. Under them, the one-line install the README
-       gives for building from source. The commands are in the markup, not
-       the script, so they are still readable and selectable with scripting
-       off. -->
+  <!-- download buttons, latest always goes to the newest release -->
   <div class="get">
-    <!-- The platform marks and GitHub's are the Simple Icons outlines (CC0),
-         inline rather than fetched: four files for four 18px glyphs is four
-         round trips, and inline they take the color from the stylesheet. -->
+    <!-- icons are from simple icons (CC0) -->
     <div class="dl">
       <a class="dl__btn" href="https://github.com/mattsaund/Crucible/releases/latest/download/Crucible-macOS.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>macOS</span></a>
       <a class="dl__btn" href="https://github.com/mattsaund/Crucible/releases/latest/download/Crucible-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></svg><span>Windows</span></a>
@@ -101,11 +83,7 @@
   </div>
 </section>
 
-<!-- Seven parts, one picture at a time: a row of names above the picture, and
-     what the chosen one does under it. The choosing is radio buttons and the
-     stylesheet, not a script: it works with scripting off, the arrow keys move
-     through it as through any radio group, and a picture not yet chosen is a
-     hidden lazy image, which the browser does not fetch until it is shown. -->
+<!-- screenshots. picking one is all css, no js -->
 <section class="tour" aria-label="Inside Crucible">
   <div class="tour__frame">
     <input class="tour__pick" type="radio" name="tour" id="tour-ask" checked>
@@ -171,7 +149,7 @@
   <a href="https://github.com/mattsaund/Crucible" target="_blank" rel="noopener">github.com/mattsaund/Crucible</a>
 </footer>
 
-<script src="/crucible/js/flame.js?v=13c6f948" defer></script>
-<script src="/js/install.js?v=c18a5198" defer></script>
+<script src="/crucible/js/flame.js?v=41944850" defer></script>
+<script src="/js/install.js?v=184eeca2" defer></script>
 </body>
 </html>

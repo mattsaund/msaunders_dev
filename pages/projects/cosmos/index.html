@@ -6,23 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cosmos.js: ASCII planet generator</title>
 <meta name="description" content="Design an ASCII planet with live preview, then copy it out as standalone Python or JavaScript.">
-<!-- Relative on purpose: the same tag works when this is served from the
-     repo root by cosmos.py and when the folder is dropped into a site. -->
+<!-- no / at the start so it works from any folder -->
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<!-- Fetched ahead of the stylesheet that asks for it. Without this the font
-     is not discovered until the CSS has parsed, which is a visible swap on a
-     page whose whole subject is the shape of a glyph. crossorigin is not
-     optional even same origin: fonts are always fetched in CORS mode, and a
-     preload without it is simply downloaded twice. -->
+<!-- load the font early -->
 <link rel="preload" href="fonts/paper-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=2bfc77b4">
+<link rel="stylesheet" href="css/app.css?v=577aab19">
 <style>
-/* The site's bar over the tool. Added by tools/build_pages.py; not part of
-   upstream cosmos.js, which as of its bar removal knows nothing about one.
-   Hence --site-bar-h rather than the old --bar-h: that token went with the
-   markup, and the height is the site's own business now. color-scheme says
-   the page is dark already, as every page of the site does, so a phone
-   browser's automatic dark mode leaves its borders alone (see /css/site.css). */
+/* my top bar, tools/build_pages.py adds it */
 :root { --site-bar-h: 40px; color-scheme: dark; }
 .site-bar {
   display: flex; align-items: center; flex-wrap: nowrap;
@@ -30,18 +20,8 @@
   padding: 0 20px;
   border-bottom: 1px solid var(--line);
 }
-/* The tool is exactly one window tall (.app is 100dvh) and turns the page's
-   scroll off, so under this bar its bottom 40px would sit past the window's
-   edge with no way to reach them. The app gives the bar's height back. Only
-   where app.css lays the tool out across one screen: this query is the exact
-   complement of its (max-width: 900px), so a fractional width from zoom or
-   display scaling cannot fall between the two, and written the long way so
-   Safari before 16.4 reads it too. At 900 and under the panels stack, the page
-   scrolls again, and the bar just sits on top.
-
-   40px is --site-bar-h, written out: a var() would make the dvh line valid to
-   a browser without dvh, which would then drop it at use rather than parse and
-   keep the vh line before it. */
+/* the tool fills the whole window so this makes room for the bar
+   40px is typed out because a var breaks the vh backup */
 @media not all and (max-width: 900px) {
   .app { height: calc(100vh - 40px); height: calc(100dvh - 40px); }
 }
@@ -51,9 +31,7 @@
   padding: 5px 2px; flex: none;
   transition: color .15s;
 }
-/* Drawn, not typed, like the arrow in the Crucible and tiny bars: a "<-" is
-   whatever the font makes of it, and Paper Mono makes ligatures of arrows. A
-   path is the same in every face. */
+/* drawn because the font turns <- into something else */
 .site-bar__back svg {
   width: 14px; height: 14px; display: block;
   fill: none; stroke: currentColor; stroke-width: 1.5;
@@ -64,11 +42,10 @@
   font: 500 15px/15px var(--font); color: var(--fg);
   letter-spacing: 0; margin: 0; flex: none;
 }
-/* The mark is markup rather than ::before so its tilde can be lifted: Paper
-   Mono sets the tilde under the slash's middle (see .tilde in /css/site.css). */
+/* ~ sits low in this font */
 .site-bar__mark { color: var(--fg-3); }
 .site-bar__tilde { position: relative; top: -0.09375em; }
-/* Truncates rather than wraps, so the bar keeps its height on a narrow window. */
+/* gets cut off instead of wrapping */
 .site-bar__repo {
   font: 400 12px/15px var(--font); color: var(--fg-3);
   text-decoration: none; transition: color .15s;
@@ -86,38 +63,27 @@
      target="_blank" rel="noopener">github.com/mattsaund/cosmos.js</a>
 </header>
 
-<!-- Three panels side by side on one screen: controls on the left, the square
-     preview in the middle, generated code on the right. The grid that
-     arranges them, and folds them into one column on a phone, is in
-     css/app.css. -->
+<!-- controls, planet, code -->
 <main class="app">
 
-  <!-- Controls are built by js/app.js from a single spec, so the sliders and
-       the exported config cannot drift apart. -->
+  <!-- js/app.js makes these -->
   <section class="panel controls" aria-label="Controls">
     <div id="controls"></div>
     <div class="row">
       <button type="button" id="randomize">Randomize</button>
       <button type="button" id="reset">Reset</button>
     </div>
-    <!-- The planet itself, as text, exactly as it is drawn at the moment the
-         button is pressed. Not the generated source: that is what Copy over in
-         the code panel is for. -->
+    <!-- copies the planet as text -->
     <div class="row row--center">
       <button type="button" id="copy-art">Copy planet to clipboard</button>
     </div>
-    <!-- The same frame again, drawn into a canvas at 3840x2160 on black and
-         handed over as a PNG. Nothing is re-rendered: it is the glyphs that
-         were on screen, trimmed to the art and set large. -->
+    <!-- saves it as a 4k png -->
     <div class="row row--center">
       <button type="button" id="screenshot">Save screenshot</button>
     </div>
   </section>
 
-  <!-- Preview. #dims reports the glyph grid. The planet itself is plain text
-       inside #out, which is the whole idea: no canvas, no images. To a screen
-       reader it is one picture with a name, rather than a few thousand
-       punctuation marks read out one by one. -->
+  <!-- the planet, it's just text -->
   <section class="panel preview" aria-label="Preview">
     <div class="panel__head">
       <span id="dims" class="dim">-</span>
@@ -125,8 +91,7 @@
     <div class="stage"><pre id="out" role="img" aria-label="ASCII planet"></pre></div>
   </section>
 
-  <!-- Generated code. Both panes are always filled by app.js; the tabs only
-       decide which one is visible, and which one Copy copies. -->
+  <!-- the code, app.js fills in both tabs -->
   <section class="panel code" aria-label="Generated code">
     <div class="panel__head">
       <div class="tabs" role="tablist">
@@ -137,18 +102,16 @@
       </div>
       <button type="button" id="copy">Copy</button>
     </div>
-    <!-- tabindex so the panes can be scrolled from the keyboard as well. -->
+    <!-- tabindex so the keyboard can scroll it -->
     <pre class="src is-on" id="pane-py" role="tabpanel" tabindex="0"><code></code></pre>
     <pre class="src" id="pane-js" role="tabpanel" tabindex="0"><code></code></pre>
   </section>
 
 </main>
 
-<!-- Plain scripts, no module system, so the order is the dependency graph:
-     planet.js defines Cosmos, emit.js defines Emit and reads Cosmos when it
-     runs, and app.js uses both the moment it loads. app.js goes last. -->
-<script src="js/planet.js?v=58f2f528"></script>
-<script src="js/emit.js?v=f0f4b6e1"></script>
-<script src="js/app.js?v=0dd84f19"></script>
+<!-- order matters, app.js goes last -->
+<script src="js/planet.js?v=a28e0070"></script>
+<script src="js/emit.js?v=f2ae3c09"></script>
+<script src="js/app.js?v=1b3f7b18"></script>
 </body>
 </html>
