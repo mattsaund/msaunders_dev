@@ -7,7 +7,7 @@
 <meta name="darkreader-lock">
 <title>SmaLLM</title>
 <link rel="canonical" href="https://msaunders.dev/smallm/">
-<meta name="description" property="og:description" content="A small, fast LLM inference engine for GGUF models on low-power hardware. One binary of 3.8 to 7.9 MB, no dependencies. Open source.">
+<meta name="description" property="og:description" content="A small, fast LLM inference engine for GGUF models on low-power hardware. One binary of 4.9 to 10.5 MB, no dependencies. Open source.">
 <link rel="icon" href="/files/images/favicon.svg?v=fabe8c0c" type="image/svg+xml">
 <link rel="icon" href="/files/images/favicon.png?v=0f31fbf3" sizes="any">
 <!-- link previews, the description up top is part of it -->
@@ -114,14 +114,15 @@
       </div>
 
       <p class="cmd__note" id="cmd-note" role="status" aria-live="polite"></p>
-      <!-- sizes from the readme, 0.8.4 -->
-      <p class="cmd__sizes">Binary size: macOS 4.88 to 6.11 MB, Linux 3.80 to 6.47 MB, Windows 5.21 to 6.75 MB, BSDs 4.79 to 7.46 MB</p>
+      <!-- sizes from the readme, 0.8.5 -->
+      <p class="cmd__sizes">Binary size: macOS 6.06 to 7.68 MB, Linux 4.87 to 8.13 MB, Windows 6.66 to 8.43 MB, BSDs 6.04 to 9.77 MB</p>
     </div>
   </div>
 </main>
 
 <!-- numbers are from docs/BENCHMARKS.md in the smallm repo
-     sizes are 0.8.4, speed and memory are 0.7.8. --w is how long the bar is -->
+     SmaLLM's numbers are 0.8.5, but for the two speeds on the GPU, which are 0.7.8.
+     --w is how long the bar is -->
 <section class="specs" aria-labelledby="specs-title">
   <h2 class="specs__title" id="specs-title">Against llama.cpp and Ollama</h2>
 
@@ -130,13 +131,13 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">Size</h4>
-        <p class="note__gain">4.8x smaller</p>
+        <p class="note__gain">3.8x smaller</p>
       </div>
       <p class="note__what">The whole program: chat, server and downloader, in one file.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 5.51%">
+        <div class="note__row is-win" style="--w: 6.85%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">6.06 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">7.53 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 26.36%">
           <dt>llama.cpp</dt>
@@ -152,13 +153,13 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">Chat memory</h4>
-        <p class="note__gain">81x less</p>
+        <p class="note__gain">80x less</p>
       </div>
       <p class="note__what">Memory of its own, beyond the model file, in a chat session.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 1.24%">
+        <div class="note__row is-win" style="--w: 1.26%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">7.9 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">8.0 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 100%">
           <dt>llama.cpp</dt>
@@ -174,13 +175,13 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">Server memory</h4>
-        <p class="note__gain">24x less</p>
+        <p class="note__gain">22x less</p>
       </div>
       <p class="note__what">Memory of its own as a server, after the same request.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 2.79%">
+        <div class="note__row is-win" style="--w: 2.98%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">29 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">31 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 66.76%">
           <dt>llama.cpp</dt>
@@ -196,13 +197,13 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">20B server memory</h4>
-        <p class="note__gain">156x less</p>
+        <p class="note__gain">153x less</p>
       </div>
       <p class="note__what">Its own memory as a server for gpt-oss-20b.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 0.54%">
+        <div class="note__row is-win" style="--w: 0.55%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">64 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">65 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 84.31%">
           <dt>llama.cpp</dt>
@@ -240,24 +241,24 @@
     <li class="note">
       <div class="note__top">
         <h4 class="note__title">GPU server memory</h4>
-        <p class="note__gain">8.7x less</p>
+        <p class="note__gain">2.7x less</p>
       </div>
       <p class="note__what">Its own memory as a server, with the weights on the card.</p>
       <dl class="note__rows">
-        <div class="note__row is-win" style="--w: 11.51%">
+        <div class="note__row is-win" style="--w: 37.59%">
           <dt>SmaLLM</dt>
-          <dd><span class="note__val">35 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">106 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row" style="--w: 100%">
           <dt>llama.cpp</dt>
-          <dd><span class="note__val">304 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+          <dd><span class="note__val">282 MB</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
         </div>
         <div class="note__row is-none">
           <dt>Ollama</dt>
           <dd><span class="note__val">not measured</span><span class="note__bar" aria-hidden="true"></span></dd>
         </div>
       </dl>
-      <p class="note__fine">Llama 3.2 1B, Vulkan against llama.cpp's CUDA build. On the card, 836 MiB against 1,112.</p>
+      <p class="note__fine">Llama 3.2 1B on an RTX 4070, Vulkan against llama.cpp's CUDA build. On the card, 929 MiB against 1,144.</p>
     </li>
   </ul>
 
@@ -275,40 +276,40 @@
           <dl class="note__rows">
             <div class="note__row is-win" style="--w: 100%">
               <dt>SmaLLM</dt>
-              <dd><span class="note__val">1,251 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">1,241 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 59.55%">
+            <div class="note__row" style="--w: 58.85%">
               <dt>llama.cpp</dt>
-              <dd><span class="note__val">745 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">730 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 59.39%">
+            <div class="note__row" style="--w: 59.15%">
               <dt>Ollama</dt>
-              <dd><span class="note__val">743 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">734 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
           </dl>
-          <p class="note__fine">Best of five. Tuned, llama.cpp reaches 747. SmaLLM leads as far on one to four threads.</p>
+          <p class="note__fine">Best of five. Tuned, llama.cpp reaches 731. SmaLLM leads as far on one to four threads.</p>
         </li>
         <li class="note">
           <div class="note__top">
             <h5 class="note__title">Generation</h5>
-            <p class="note__gain">3% faster</p>
+            <p class="note__gain">5% faster</p>
           </div>
           <p class="note__what">Writing 64 tokens after the prompt, eight threads.</p>
           <dl class="note__rows">
             <div class="note__row is-win" style="--w: 100%">
               <dt>SmaLLM</dt>
+              <dd><span class="note__val">56.0 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+            </div>
+            <div class="note__row" style="--w: 91.43%">
+              <dt>llama.cpp</dt>
+              <dd><span class="note__val">51.2 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+            </div>
+            <div class="note__row" style="--w: 95.18%">
+              <dt>Ollama</dt>
               <dd><span class="note__val">53.3 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 93.81%">
-              <dt>llama.cpp</dt>
-              <dd><span class="note__val">50.0 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
-            </div>
-            <div class="note__row" style="--w: 96.62%">
-              <dt>Ollama</dt>
-              <dd><span class="note__val">51.5 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
-            </div>
           </dl>
-          <p class="note__fine">Best of five. Tuned, llama.cpp reaches 51.4. On one thread Ollama leads, 27.6 to 27.1.</p>
+          <p class="note__fine">Best of five. Tuned, llama.cpp reaches 52.8. On one thread it leads, 26.7 to 26.3.</p>
         </li>
       </ul>
     </section>
@@ -367,21 +368,21 @@
         <li class="note">
           <div class="note__top">
             <h5 class="note__title">Prompt</h5>
-            <p class="note__gain">1.2x faster</p>
+            <p class="note__gain">1.3x faster</p>
           </div>
           <p class="note__what">Reading a 128-token prompt on two Cortex-A76 cores.</p>
           <dl class="note__rows">
             <div class="note__row is-win" style="--w: 100%">
               <dt>SmaLLM</dt>
-              <dd><span class="note__val">53.7 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">55.7 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 54.38%">
+            <div class="note__row" style="--w: 52.96%">
               <dt>llama.cpp</dt>
-              <dd><span class="note__val">29.2 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">29.5 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 80.26%">
+            <div class="note__row" style="--w: 77.02%">
               <dt>Ollama</dt>
-              <dd><span class="note__val">43.1 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">42.9 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
           </dl>
           <p class="note__fine">Best of three. With Q4_0 weights llama.cpp reads prompts 7 percent faster here.</p>
@@ -389,19 +390,19 @@
         <li class="note">
           <div class="note__top">
             <h5 class="note__title">Generation</h5>
-            <p class="note__gain">7% faster</p>
+            <p class="note__gain">6% faster</p>
           </div>
           <p class="note__what">Writing 64 tokens after the prompt.</p>
           <dl class="note__rows">
             <div class="note__row is-win" style="--w: 100%">
               <dt>SmaLLM</dt>
-              <dd><span class="note__val">11.6 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
+              <dd><span class="note__val">11.5 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 87.07%">
+            <div class="note__row" style="--w: 87.83%">
               <dt>llama.cpp</dt>
               <dd><span class="note__val">10.1 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
-            <div class="note__row" style="--w: 93.1%">
+            <div class="note__row" style="--w: 93.91%">
               <dt>Ollama</dt>
               <dd><span class="note__val">10.8 tok/s</span><span class="note__bar" aria-hidden="true"><span></span></span></dd>
             </div>
